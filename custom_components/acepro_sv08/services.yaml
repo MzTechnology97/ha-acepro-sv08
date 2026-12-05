@@ -1,0 +1,59 @@
+load_slot:
+  fields:
+    entry_id: &entry_id
+      selector:
+        config_entry:
+          integration: acepro_sv08
+    slot:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 4
+          mode: box
+    wait: &wait
+      default: false
+      selector:
+        boolean:
+unload:
+  fields:
+    entry_id: *entry_id
+    wait: *wait
+dry_start:
+  fields:
+    entry_id: *entry_id
+    material:
+      required: true
+      example: PLA
+      selector:
+        select:
+          options:
+            - PLA
+            - PETG
+            - ABS
+            - ASA
+            - TPU
+            - PA
+dry_stop:
+  fields:
+    entry_id: *entry_id
+set_logic:
+  fields:
+    entry_id: *entry_id
+    name:
+      required: true
+      selector:
+        select:
+          translation_key: logic
+          options:
+            - spool_handoff
+            - stall_pause
+            - prefer_loaded
+            - auto_unload
+            - orbiter_first
+            - slot_pa
+    enabled:
+      required: true
+      selector:
+        boolean:

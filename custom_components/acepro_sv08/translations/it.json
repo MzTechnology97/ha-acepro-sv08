@@ -1,0 +1,175 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ACE Pro SV08",
+        "description": "Moonraker della Sovol SV08 con il driver ACE (acepro-any-klipper).",
+        "data": {
+          "host": "Host",
+          "port": "Porta",
+          "api_key": "Chiave API"
+        },
+        "data_description": {
+          "host": "Indirizzo IP o nome host della stampante.",
+          "port": "Porta di Moonraker, 7125 di default.",
+          "api_key": "Solo se Moonraker non elenca Home Assistant in trusted_clients."
+        }
+      },
+      "reconfigure": {
+        "title": "ACE Pro SV08",
+        "data": {
+          "host": "Host",
+          "port": "Porta",
+          "api_key": "Chiave API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Moonraker non raggiungibile a questo indirizzo.",
+      "invalid_auth": "Moonraker ha rifiutato la richiesta: imposta la chiave API o aggiungi Home Assistant a trusted_clients.",
+      "no_ace": "Moonraker risponde, ma Klipper non ha l'oggetto ace: il driver ACE non è caricato, oppure Klippy non è pronto."
+    },
+    "abort": {
+      "already_configured": "Questo Moonraker è già configurato.",
+      "reconfigure_successful": "Connessione aggiornata."
+    }
+  },
+  "selector": {
+    "logic": {
+      "options": {
+        "spool_handoff": "Passaggio a fine bobina",
+        "stall_pause": "Pausa se il filamento si ferma",
+        "prefer_loaded": "Tieni una bobina identica già caricata",
+        "auto_unload": "Scarica a fine stampa",
+        "orbiter_first": "ACE fermo durante lo scarico",
+        "slot_pa": "Pressure advance della bobina"
+      }
+    }
+  },
+  "services": {
+    "load_slot": {
+      "name": "Carica slot",
+      "description": "Carica la bobina di uno slot dell'ACE (ACE_CHANGE_TOOL). Rifiutato durante la stampa o la pausa, durante un cambio tool, con l'ACE disattivato, per uno slot vuoto e per lo slot già caricato.",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4 come sul pannello (slot 4 = T3)."
+        },
+        "wait": {
+          "name": "Attendi",
+          "description": "Attendi la fine del cambio tool (può durare minuti) invece di tornare appena è inviato."
+        }
+      }
+    },
+    "unload": {
+      "name": "Scarica",
+      "description": "Scarica il tool caricato riportandolo nell'ACE (ACE_CHANGE_TOOL TOOL=-1). Rifiutato durante la stampa o la pausa e quando nessun tool è caricato.",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "wait": {
+          "name": "Attendi",
+          "description": "Attendi la fine del cambio tool (può durare minuti) invece di tornare appena è inviato."
+        }
+      }
+    },
+    "dry_start": {
+      "name": "Avvia essiccatore",
+      "description": "Avvia l'essiccatore con il preset del materiale (macro ACE_DRY).",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA 45 °C 4 h, PETG 55 °C 6 h, ABS/ASA 65 °C 6 h, TPU 50 °C 6 h, PA 65 °C 8 h."
+        }
+      }
+    },
+    "dry_stop": {
+      "name": "Ferma essiccatore",
+      "description": "Ferma l'essiccatore (macro ACE_DRY_STOP).",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        }
+      }
+    },
+    "set_logic": {
+      "name": "Imposta logica driver",
+      "description": "Attiva o disattiva un comportamento del driver ACE, mantenuto ai riavvii (ACE_SET_LOGIC).",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "name": {
+          "name": "Logica",
+          "description": "Comportamento da cambiare."
+        },
+        "enabled": {
+          "name": "Attiva",
+          "description": "Nuovo valore."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_connected": {
+      "message": "ACE non disponibile: Moonraker non è connesso o Klippy non è pronto."
+    },
+    "unit_offline": {
+      "message": "L'ACE non è connesso a Klipper (stato {state})."
+    },
+    "ace_disabled": {
+      "message": "Supporto ACE Pro disattivato (output_pin ACE_Pro)."
+    },
+    "printing": {
+      "message": "Non disponibile mentre la stampante è in stato {state}."
+    },
+    "toolchange_running": {
+      "message": "È in corso un cambio tool."
+    },
+    "unknown_slot": {
+      "message": "Lo slot {slot} non esiste (1-4)."
+    },
+    "slot_empty": {
+      "message": "Lo slot {slot} è vuoto."
+    },
+    "slot_loaded": {
+      "message": "Lo slot {slot} è già caricato."
+    },
+    "nothing_loaded": {
+      "message": "Nessun tool caricato."
+    },
+    "unknown_material": {
+      "message": "Materiale {material} sconosciuto: usa PLA, PETG, ABS, ASA, TPU o PA."
+    },
+    "unknown_logic": {
+      "message": "Logica sconosciuta {name}."
+    },
+    "logic_unsupported": {
+      "message": "Il driver installato non ha la logica {name}: aggiorna il driver."
+    },
+    "entry_not_found": {
+      "message": "Nessuna voce ACE Pro SV08 caricata con ID {entry_id}."
+    },
+    "entry_required": {
+      "message": "È configurata più di una stampante: scegli la stampante (entry_id)."
+    },
+    "no_entry": {
+      "message": "Nessuna stampante ACE Pro SV08 caricata."
+    },
+    "command_failed": {
+      "message": "{command} non riuscito: {error}"
+    }
+  }
+}

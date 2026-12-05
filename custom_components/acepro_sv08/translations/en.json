@@ -1,0 +1,175 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ACE Pro SV08",
+        "description": "Moonraker of the Sovol SV08 running the ACE driver (acepro-any-klipper).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "host": "IP address or host name of the printer.",
+          "port": "Moonraker port, 7125 by default.",
+          "api_key": "Only if Moonraker does not list Home Assistant in trusted_clients."
+        }
+      },
+      "reconfigure": {
+        "title": "ACE Pro SV08",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Moonraker cannot be reached at this address.",
+      "invalid_auth": "Moonraker refused the request: set the API key or add Home Assistant to trusted_clients.",
+      "no_ace": "Moonraker answers, but Klipper has no ace object: the ACE driver is not loaded, or Klippy is not ready."
+    },
+    "abort": {
+      "already_configured": "This Moonraker is already configured.",
+      "reconfigure_successful": "Connection updated."
+    }
+  },
+  "selector": {
+    "logic": {
+      "options": {
+        "spool_handoff": "Spool handoff",
+        "stall_pause": "Pause on filament stall",
+        "prefer_loaded": "Prefer a loaded identical spool",
+        "auto_unload": "Unload after print",
+        "orbiter_first": "ACE idle while unloading",
+        "slot_pa": "Spool pressure advance"
+      }
+    }
+  },
+  "services": {
+    "load_slot": {
+      "name": "Load slot",
+      "description": "Load the spool of an ACE slot (ACE_CHANGE_TOOL). Refused while printing or paused, during a tool change, with the ACE disabled, for an empty slot and for the slot already loaded.",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4 as on the panel (slot 4 = T3)."
+        },
+        "wait": {
+          "name": "Wait",
+          "description": "Wait for the tool change to finish (it can take minutes) instead of returning once it is sent."
+        }
+      }
+    },
+    "unload": {
+      "name": "Unload",
+      "description": "Unload the loaded tool back into the ACE (ACE_CHANGE_TOOL TOOL=-1). Refused while printing or paused and when no tool is loaded.",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "wait": {
+          "name": "Wait",
+          "description": "Wait for the tool change to finish (it can take minutes) instead of returning once it is sent."
+        }
+      }
+    },
+    "dry_start": {
+      "name": "Start dryer",
+      "description": "Start the dryer with the material preset (ACE_DRY macro).",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA 45 °C 4 h, PETG 55 °C 6 h, ABS/ASA 65 °C 6 h, TPU 50 °C 6 h, PA 65 °C 8 h."
+        }
+      }
+    },
+    "dry_stop": {
+      "name": "Stop dryer",
+      "description": "Stop the dryer (ACE_DRY_STOP macro).",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        }
+      }
+    },
+    "set_logic": {
+      "name": "Set driver behaviour",
+      "description": "Switch an ACE driver behaviour on or off, kept across restarts (ACE_SET_LOGIC).",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "name": {
+          "name": "Behaviour",
+          "description": "Behaviour to change."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "New value."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_connected": {
+      "message": "ACE unavailable: Moonraker is not connected or Klippy is not ready."
+    },
+    "unit_offline": {
+      "message": "The ACE is not connected to Klipper (state {state})."
+    },
+    "ace_disabled": {
+      "message": "ACE Pro support is off (output_pin ACE_Pro)."
+    },
+    "printing": {
+      "message": "Not available while the printer is {state}."
+    },
+    "toolchange_running": {
+      "message": "A tool change is running."
+    },
+    "unknown_slot": {
+      "message": "Slot {slot} does not exist (1-4)."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} is empty."
+    },
+    "slot_loaded": {
+      "message": "Slot {slot} is already loaded."
+    },
+    "nothing_loaded": {
+      "message": "No tool is loaded."
+    },
+    "unknown_material": {
+      "message": "Unknown material {material}: use PLA, PETG, ABS, ASA, TPU or PA."
+    },
+    "unknown_logic": {
+      "message": "Unknown behaviour {name}."
+    },
+    "logic_unsupported": {
+      "message": "The installed driver has no {name} behaviour: update the driver."
+    },
+    "entry_not_found": {
+      "message": "No loaded ACE Pro SV08 entry with ID {entry_id}."
+    },
+    "entry_required": {
+      "message": "More than one printer is set up: choose the printer (entry_id)."
+    },
+    "no_entry": {
+      "message": "No ACE Pro SV08 printer is loaded."
+    },
+    "command_failed": {
+      "message": "{command} failed: {error}"
+    }
+  }
+}

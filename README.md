@@ -52,6 +52,8 @@ T*(n-1)* (slot 4 = T3).
 | `sensor.ace_pro_slot_<n>_material` | Material; attributes `name`, `color_hex`, `filament_id`, `source`, `rfid`, `target_temp`, `loaded`, `feeding` |
 | `sensor.ace_pro_slot_<n>_color` | Colour `#rrggbb` |
 | `sensor.ace_pro_slot_<n>_name` | Filament profile name |
+| `sensor.ace_pro_slot_<n>_remaining` | Filament left on the spool in % (driver `ac62d83`+, Klipper's estimate); attributes `remaining_m`, `total_m`, `remaining_g`, `length_source`, `calibrated` |
+| `sensor.ace_pro_external_spool_status`, `..._material`, `..._color`, `..._name` | The external spool (driver `b3bae88`+), fed straight to the toolhead with the ACE off; `in_use` attribute on the material |
 | `sensor.ace_pro_loaded_tool` | `T3` or `none`, with slot, material, colour and target tool |
 | `binary_sensor.ace_pro_tool_change` | Tool change running, with its phase (`heat`, `cut`, ...) |
 | `sensor.ace_pro_dryer` | Dryer status (`drying`, `stop`) with target temperature and duration |
@@ -95,7 +97,7 @@ confirm: true      # ask before load, unload and dryer stop
 From the top: status row (connection · activity, loaded tool, Toolhead and Splitter
 sensors, runout swap, tool map, *Start blocked* with the reason), tool change
 progress, the ACE unit with slot tiles numbered 1-4 (the spool turns while the ACE
-feeds it, load/unload buttons), the dryer (presets, the one suggested for the loaded
+feeds it, the filament left is in its hub, load/unload buttons), the external spool, the dryer (presets, the one suggested for the loaded
 spools is filled; *Stop* while drying), the print mapping and the runout groups. The
 cog opens the driver behaviours. Labels follow Home Assistant's language (Italian or
 English).

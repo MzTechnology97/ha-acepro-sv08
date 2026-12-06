@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 
-from .conftest import BLOCKED_MAPPING, FakeClient, make_status
+from .conftest import BLOCKED_MAPPING, EXTERNAL_SPOOL, REAL_REMAINING, FakeClient, make_status
 
 
 def state(hass: HomeAssistant, entity_id: str):
@@ -90,3 +90,45 @@ async def test_new_driver_blocked_start(hass: HomeAssistant, online: FakeClient)
     assert blocked.state == STATE_ON
     assert blocked.attributes["reason"].startswith("ACE: no ready slot")
     assert blocked.attributes["blocked_tools"] == [{"tool": 0, "reason": "T0 needs ASA"}]
+
+
+async def test_spool_remaining(hass: HomeAssistant, online: FakeClient) -> None:
+    status = make_status(spool_remaining={**REAL_REMAINING, "1": {**REAL_REMAINING["1"], "percent": 42.5,
+                                                               "remaining_m": 136.0, "remaining_g": 425}})
+    status["ace_instance_0"]["slots"][2]["status"] = "empty"
+    online.push(status, full=True)
+    await hass.async_block_till_done()
+    slot1 = state(hass, "sensor.ace_pro_slot_1_remaining")
+    assert slot1.state == "100.0"
+    assert slot1.attributes["unit_of_measurement"] == "%"
+    assert slot1.attributes["remaining_g"] == 985
+    assert slot1.attributes["length_source"] == "tag"
+    slot2 = state(hass, "sensor.ace_pro_slot_2_remaining")
+    assert slot2.state == "42.5"
+    assert slot2.attributes["remaining_m"] == 136.0
+    assert state(hass, "sensor.ace_pro_slot_3_remaining").state == STATE_UNKNOWN  # empty slot
+
+
+async def test_external_spool(hass: HomeAssistant, online: FakeClient) -> None:
+    online.push(make_status(external_spool={"tool": 4}), full=True)
+    await hass.async_block_till_done()
+    assert state(hass, "sensor.ace_pro_external_spool_status").state == "empty"
+    assert state(hass, "sensor.ace_pro_external_spool_material").state == STATE_UNKNOWN
+
+    status = make_status(external_spool=EXTERNAL_SPOOL)
+    status["output_pin ACE_Pro"] = {"value": 0.0}
+    online.push(status, full=True)
+    await hass.async_block_till_done()
+    material = state(hass, "sensor.ace_pro_external_spool_material")
+    assert material.state == "TPU"
+    assert material.attributes["tool"] == 4
+    assert material.attributes["in_use"] is True
+    assert state(hass, "sensor.ace_pro_external_spool_color").state == "#ff0000"
+    assert state(hass, "sensor.ace_pro_external_spool_name").state == "Generic TPU"
+
+
+async def test_old_driver_without_remaining_or_external(hass: HomeAssistant, online: FakeClient) -> None:
+    online.push(make_status(spool_remaining=None, external_spool=None), full=True)
+    await hass.async_block_till_done()
+    assert state(hass, "sensor.ace_pro_slot_1_remaining").state == STATE_UNAVAILABLE
+    assert state(hass, "sensor.ace_pro_external_spool_status").state == STATE_UNAVAILABLE

@@ -47,6 +47,23 @@ def make_status(print_state: str | None = None, **ace_fields: Any) -> dict[str, 
     return status
 
 
+# ace.spool_remaining read from the SV08 on 2026-12-06 (driver 518b1c7), keyed by tool.
+REAL_REMAINING = {
+    "0": {"total_m": 330.0, "remaining_m": 330.0, "remaining_g": 985, "percent": 100.0,
+          "length_source": "tag", "source": "klipper", "calibrated": ""},
+    "1": {"total_m": 320.0, "remaining_m": 320.0, "remaining_g": 1000, "percent": 100.0,
+          "length_source": "material", "source": "klipper", "calibrated": ""},
+    "2": {"total_m": 325.0, "remaining_m": 325.0, "remaining_g": 994, "percent": 100.0,
+          "length_source": "tag", "source": "klipper", "calibrated": ""},
+    "3": {"total_m": 327.0, "remaining_m": 327.0, "remaining_g": 1000, "percent": 100.0,
+          "length_source": "material", "source": "klipper", "calibrated": ""},
+}
+
+# ace.external_spool as ACE_SET_SLOT T=4 sets it (commands.cmd_ACE_SET_SLOT).
+EXTERNAL_SPOOL = {"tool": 4, "status": "ready", "material": "TPU", "temp": 230,
+                  "color": [255, 0, 0], "custom_name": "Generic TPU", "source": "manual"}
+
+
 # print_mapping of driver 8551655 for a refused start (print_tools.plan rows).
 BLOCKED_MAPPING = {
     "filename": "example_PETG.gcode",

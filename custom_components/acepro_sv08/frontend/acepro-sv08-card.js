@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.1.0";
+const CARD_VERSION = "0.2.0";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -55,6 +55,8 @@ const STRINGS = {
     active: "Active", src_rfid: "RFID", src_library: "Library", src_manual: "Manual",
     empty: "Empty", not_set: "Not set", no_filament: "No filament", assign: "Assign a filament",
     load: "Load T{tool}", feeding: "feeding",
+    left_of: "{left} of {total} m, ~{grams} g", klipper_estimate: "Klipper estimate",
+    external: "External spool", ext_spare: "used with the ACE off", ext_in_use: "in use: ACE off",
     dryer: "Dryer", dryer_idle: "Idle", dryer_error: "Error: {status}", dryer_left: "{left} left",
     dry_stop: "Stop", dry_for_unit: "for these spools",
     print_mapping: "Print mapping",
@@ -99,6 +101,8 @@ const STRINGS = {
     active: "Attivo", src_rfid: "RFID", src_library: "Libreria", src_manual: "Manuale",
     empty: "Vuoto", not_set: "Non impostato", no_filament: "Nessun filamento", assign: "Assegna un filamento",
     load: "Carica T{tool}", feeding: "in alimentazione",
+    left_of: "{left} di {total} m, ~{grams} g", klipper_estimate: "stima Klipper",
+    external: "Bobina esterna", ext_spare: "usata con ACE spento", ext_in_use: "in uso: ACE spento",
     dryer: "Essiccatore", dryer_idle: "Inattivo", dryer_error: "Errore: {status}", dryer_left: "{left} rimanenti",
     dry_stop: "Ferma", dry_for_unit: "per queste bobine",
     print_mapping: "Mappatura di stampa",
@@ -510,6 +514,7 @@ class AceProSv08Card extends HTMLElement {
       ${this._renderStatusRow(ace)}
       ${this._renderProgress(ace)}
       ${this._renderUnit()}
+      ${this._renderExternal(ace)}
       ${this._renderMapping(ace)}
       ${this._renderRunout(ace)}`;
   }
@@ -574,12 +579,34 @@ class AceProSv08Card extends HTMLElement {
       </section>`;
   }
 
-  /** One slot as a K2-OpenHost CFS tile (AceSlotCard), numbered 1-4. */
-  _renderTile(slot) {
-    const tool = slot.index;
+  /** The external spool (ace.external_spool, the tool after the last ACE slot) as AceUnitGrid's unit -1. */
+  _renderExternal(ace) {
+    const ext = ace.external_spool;
+    if (!ext || typeof ext.tool !== "number") return "";
+    const off = this._live.enabled === false;
+    return `<section class="unit">
+        <header class="unit-header">
+          <span class="unit-title">${esc(this._t("external"))}</span>
+          <span class="chip chip--xs ${off ? "chip--primary" : ""}">${esc(this._t(off ? "ext_in_use" : "ext_spare"))}</span>
+        </header>
+        <div class="slot-grid">${this._renderTile({ ...ext, status: ext.status || "empty" }, true)}</div>
+      </section>`;
+  }
+
+  /** ace.spool_remaining of a tool: Klipper's estimate of the filament left (K2's rfid_percent). */
+  _remaining(tool) {
+    const entry = this._ace?.spool_remaining?.[String(tool)];
+    return entry && typeof entry.percent === "number" ? entry : null;
+  }
+
+  /** One slot as a K2-OpenHost CFS tile (AceSlotCard), numbered 1-4; the external spool is "E". */
+  _renderTile(slot, external = false) {
+    const tool = external ? slot.tool : slot.index;
     const empty = slot.status === "empty";
-    const active = tool === this._currentTool;
-    const feeding = this._unit.feed_assist_slot === tool;
+    const active = external ? this._live.enabled === false && !empty : tool === this._currentTool;
+    const feeding = !external && this._unit.feed_assist_slot === tool;
+    const left = empty || external ? null : this._remaining(tool);
+    const leftText = left ? `${this._t("left_of", { left: Math.round(left.remaining_m), total: Math.round(left.total_m), grams: left.remaining_g })}${left.source === "klipper" ? ` (${this._t("klipper_estimate")})` : ""}` : "";
     const color = slotColor(slot);
     const rfid = slot.rfid === true || slot.rfid === 1 || slot.rfid === 2;
     const source = rfid ? "src_rfid" : (slot.source === "library" || slot.filament_id ? "src_library" : "src_manual");
@@ -594,19 +621,19 @@ class AceProSv08Card extends HTMLElement {
     }
     const status = feeding ? this._t("feeding") : (this._state(slot.status) || this._t("st_unknown"));
     const statusClass = feeding ? "tile-status--feeding" : (empty || slot.status === "ready" ? "" : "tile-status--warning");
-    const action = active
+    const action = external ? "" : active
       ? this._btn({ action: "unload", iconName: "Eject", title: this._t("unload_tool", { tool }), disabled: !this._canMove, busy: !!this._busy.unload, cls: "icon-btn--sm icon-btn--warning" })
       : this._btn({ action: "load", iconName: "Play", title: this._printing ? this._t("while_printing") : this._t("load", { tool }), disabled: !this._canMove || empty, busy: !!this._busy[`load_${tool}`], extra: `data-tool="${tool}"`, cls: "icon-btn--sm icon-btn--primary" });
     return `<article class="tile ${active ? "tile--loaded" : ""} ${empty ? "tile--empty" : ""} ${feeding ? "tile--feeding" : ""}"
         style="--slot-color:${color};--slot-outline:${colorOutline(color)}" aria-label="T${tool}: ${esc(primary)}">
         <div class="tile-head">
-          <span class="tile-badge" title="Slot ${tool + 1}, tool T${tool}">${tool + 1}</span>
+          <span class="tile-badge" title="${external ? esc(this._t("external")) : `Slot ${tool + 1}`}, tool T${tool}">${external ? "E" : tool + 1}</span>
           ${active ? `<span class="tile-active">${esc(this._t("active"))}</span>` : ""}
           ${empty ? "" : `<span class="tile-source">${esc(this._t(source))}</span>`}
         </div>
-        <div class="spool" title="${esc([`T${tool}`, this._slotMaterial(slot), slot.brand].filter(Boolean).join(" · "))}">
+        <div class="spool" title="${esc([`T${tool}`, this._slotMaterial(slot), slot.brand, leftText].filter(Boolean).join(" · "))}">
           <div class="spool-ring"></div>
-          <div class="spool-hole">${empty ? "" : '<span class="spool-core"></span>'}</div>
+          <div class="spool-hole">${empty ? "" : left ? `<span class="spool-pct">${Math.round(left.percent)}%</span>` : '<span class="spool-core"></span>'}</div>
         </div>
         <div class="tile-text">
           <div class="tile-material" title="${esc(primary)}">${esc(primary)}</div>
@@ -858,6 +885,7 @@ button[disabled] { opacity: 0.35; cursor: default; }
   background: rgba(20, 20, 20, 0.88); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 .tile--empty .spool-hole { background: transparent; box-shadow: none; }
+.spool-pct { color: #fff; font-size: 0.6rem; font-weight: 700; line-height: 1; }
 .spool-core { width: 10px; height: 10px; border-radius: 50%; background: var(--slot-color); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
 .tile-text { width: 100%; min-width: 0; }
 .tile-material { overflow: hidden; font-size: 0.98rem; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
@@ -878,6 +906,7 @@ button[disabled] { opacity: 0.35; cursor: default; }
   .tile-head { grid-area: head; margin-bottom: 6px; }
   .spool { grid-area: spool; width: 46px; height: 46px; margin: 0; }
   .spool-hole { inset: 12px; }
+  .spool-pct { font-size: 0.5rem; }
   .tile-text { grid-area: text; align-self: start; }
   .tile-material { font-size: 0.92rem; }
   .tile-actions { grid-area: actions; justify-content: flex-start; margin-left: -6px; padding-top: 2px; }

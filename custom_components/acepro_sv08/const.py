@@ -27,7 +27,8 @@ TEMPERATURE_SENSORS: dict[str, str] = {
 
 # ace fields followed live. "filaments" (~44 kB library) and "orca_presets"
 # (~27 kB) are left out on purpose. print_info, print_mapping and logic.slot_pa
-# come with driver 8551655: Klipper answers None for a field it does not have.
+# come with driver 8551655, external_spool with b3bae88, spool_remaining with
+# ac62d83: Klipper answers None for a field it does not have.
 ACE_FIELDS = [
     "ace_instances",
     "ace_pro_enabled",
@@ -41,6 +42,8 @@ ACE_FIELDS = [
     "tool_map_active",
     "print_info",
     "print_mapping",
+    "external_spool",
+    "spool_remaining",
     "runout",
     "runout_groups",
     "runout_order",

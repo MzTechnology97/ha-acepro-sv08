@@ -1,4 +1,5 @@
-"""Sensors: slots, loaded tool, dryer, temperatures, tool map, print mapping."""
+"""Sensors: slots, spool remaining, external spool, loaded tool, dryer,
+temperatures, tool map, print mapping."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -52,6 +53,14 @@ def slot_attributes(slot: dict[str, Any] | None, unit: dict[str, Any], current: 
     }
 
 
+def external_spool(ace: dict[str, Any]) -> dict[str, Any] | None:
+    """ace.external_spool (driver b3bae88+), "empty" when unset; None on older drivers."""
+    ext = ace.get("external_spool")
+    if not isinstance(ext, dict) or not isinstance(ext.get("tool"), int):
+        return None
+    return {**ext, "status": ext.get("status") or "empty"}
+
+
 def dryer_remaining_min(dryer: dict[str, Any]) -> int:
     """remain_time is in seconds (OpenACE / driver); 0 when not drying."""
     if str(dryer.get("status") or "").lower() != "drying":
@@ -81,6 +90,8 @@ async def async_setup_entry(
     entities += [TemperatureSensor(coordinator, obj, key) for obj, key in TEMPERATURE_SENSORS.items()]
     for number in range(1, SLOTS + 1):
         entities += [SlotSensor(coordinator, number, field) for field in SLOT_FIELDS]
+        entities.append(SlotRemainingSensor(coordinator, number))
+    entities += [ExternalSpoolSensor(coordinator, field) for field in SLOT_FIELDS]
     async_add_entities(entities)
 
 
@@ -123,6 +134,72 @@ class SlotSensor(AceEntity, SensorEntity):
         if self._field != "material":
             return None
         return slot_attributes(self._slot(), self.unit, self.ace.get("current_index"))
+
+
+class SlotRemainingSensor(AceEntity, SensorEntity):
+    """ace.spool_remaining (driver ac62d83+): Klipper's estimate of the filament
+    left on the spool, keyed by tool (= slot index with one ACE)."""
+
+    _attr_icon = "mdi:circle-slice-5"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: AceCoordinator, number: int) -> None:
+        super().__init__(coordinator, f"slot{number}_remaining")
+        self._index = number - 1
+        self._attr_name = f"Slot {number} remaining"
+
+    def _entry(self) -> dict[str, Any] | None:
+        slot = self.coordinator.slot(self._index)
+        if not slot or slot.get("status") == "empty":
+            return None
+        entry = (self.ace.get("spool_remaining") or {}).get(str(self._index))
+        return entry if isinstance(entry, dict) else None
+
+    @property
+    def available(self) -> bool:
+        return super().available and isinstance(self.ace.get("spool_remaining"), dict)
+
+    @property
+    def native_value(self) -> float | None:
+        return (self._entry() or {}).get("percent")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        entry = self._entry() or {}
+        keys = ("remaining_m", "total_m", "remaining_g", "length_source", "source", "calibrated")
+        return {key: entry.get(key) for key in keys}
+
+
+class ExternalSpoolSensor(SlotSensor):
+    """The external spool, fed straight to the toolhead with the ACE off."""
+
+    def __init__(self, coordinator: AceCoordinator, field: str) -> None:
+        AceEntity.__init__(self, coordinator, f"external_{field}")
+        suffix, self._attr_icon, self._value = SLOT_FIELDS[field]
+        self._field = field
+        self._attr_name = f"External spool {suffix}"
+
+    def _slot(self) -> dict[str, Any] | None:
+        return external_spool(self.ace)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self._field != "material":
+            return None
+        ext = self._slot() or {}
+        return {
+            "tool": ext.get("tool"),
+            "status": ext.get("status"),
+            "material": ext.get("material") or "",
+            "name": slot_name(ext) or "",
+            "brand": ext.get("brand") or "",
+            "color_hex": rgb_hex(ext.get("color")),
+            "filament_id": ext.get("filament_id") or "",
+            "source": ext.get("source") or "",
+            "target_temp": ext.get("temp") or None,
+            "in_use": not self.coordinator.enabled and ext.get("status") != "empty",
+        }
 
 
 # ---------------------------------------------------------------------- hub

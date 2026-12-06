@@ -52,6 +52,8 @@ Un dispositivo **ACE Pro**. Gli slot sono numerati 1-4 come sul pannello: lo slo
 | `sensor.ace_pro_slot_<n>_material` | Materiale; attributi `name`, `color_hex`, `filament_id`, `source`, `rfid`, `target_temp`, `loaded`, `feeding` |
 | `sensor.ace_pro_slot_<n>_color` | Colore `#rrggbb` |
 | `sensor.ace_pro_slot_<n>_name` | Nome del profilo filamento |
+| `sensor.ace_pro_slot_<n>_remaining` | Filamento rimasto nella bobina in % (driver `ac62d83`+, stima di Klipper); attributi `remaining_m`, `total_m`, `remaining_g`, `length_source`, `calibrated` |
+| `sensor.ace_pro_external_spool_status`, `..._material`, `..._color`, `..._name` | La bobina esterna (driver `b3bae88`+), che alimenta direttamente la testina con l'ACE spento; attributo `in_use` sul materiale |
 | `sensor.ace_pro_loaded_tool` | `T3` oppure `none`, con slot, materiale, colore e tool di destinazione |
 | `binary_sensor.ace_pro_tool_change` | Cambio tool in corso, con la fase (`heat`, `cut`, ...) |
 | `sensor.ace_pro_dryer` | Stato dell'essiccatore (`drying`, `stop`) con temperatura obiettivo e durata |
@@ -95,7 +97,8 @@ confirm: true      # chiede conferma prima di carico, scarico e stop essiccatore
 Dall'alto: riga di stato (connessione · attività, tool caricato, sensori Toolhead e
 Splitter, runout swap, mappatura, *Avvio bloccato* con il motivo), avanzamento del
 cambio tool, l'unità ACE con le tile degli slot numerate 1-4 (la bobina gira mentre
-l'ACE la alimenta, pulsanti carica/scarica), l'essiccatore (preset, quello consigliato
+l'ACE la alimenta, il filamento rimasto è al centro della bobina, pulsanti
+carica/scarica), la bobina esterna, l'essiccatore (preset, quello consigliato
 per le bobine caricate è pieno; *Ferma* durante l'essiccazione), la mappatura di
 stampa e i gruppi runout. L'ingranaggio apre le logiche driver. Le etichette sono in
 italiano o inglese secondo la lingua di Home Assistant.

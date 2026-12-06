@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.3.0";
+const CARD_VERSION = "0.3.1";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -738,23 +738,32 @@ class AceProSv08Card extends HTMLElement {
     const action = external ? "" : active
       ? this._btn({ action: "unload", iconName: "Eject", title: this._t("unload_tool", { tool }), disabled: !this._canMove, busy: !!this._busy.unload, cls: "icon-btn--sm icon-btn--warning" })
       : this._btn({ action: "load", iconName: "Play", title: this._printing ? this._t("while_printing") : this._t("load", { tool }), disabled: !this._canMove || empty, busy: !!this._busy[`load_${tool}`], extra: `data-tool="${tool}"`, cls: "icon-btn--sm icon-btn--primary" });
+    // K2-OpenHost tile: the remaining share is the coloured arc of the spool.
+    const ring = empty ? "" : left
+      ? `background:conic-gradient(${color} 0deg ${left.percent * 3.6}deg, rgba(128,128,128,0.28) ${left.percent * 3.6}deg 360deg)`
+      : `background:${color}`;
+    const details = empty ? "" : [this._t(source), left ? `${Math.round(left.remaining_m)} m` : ""].filter(Boolean).join(" · ");
+    const statusText = status.charAt(0).toUpperCase() + status.slice(1);
+    const tooltip = [external ? this._t("external") : `Slot ${tool + 1}`, `T${tool}`, primary, secondary, statusText, details, leftText]
+      .filter(Boolean).join("\n");
     return `<article class="tile ${active ? "tile--loaded" : ""} ${empty ? "tile--empty" : ""} ${feeding ? "tile--feeding" : ""}"
-        style="--slot-color:${color};--slot-outline:${colorOutline(color)}" aria-label="T${tool}: ${esc(primary)}">
+        style="--slot-color:${color};--slot-outline:${colorOutline(color)}" title="${esc(tooltip)}" aria-label="T${tool}: ${esc(primary)}">
         <div class="tile-head">
-          <span class="tile-badge" title="${external ? esc(this._t("external")) : `Slot ${tool + 1}`}, tool T${tool}">${external ? "E" : tool + 1}</span>
-          ${active ? `<span class="tile-active">${esc(this._t("active"))}</span>` : ""}
-          ${empty ? "" : `<span class="tile-source">${esc(this._t(source))}</span>`}
+          <span class="tile-badge">${external ? "EXT" : tool + 1}</span>
+          ${active ? `<span class="tile-active" title="${esc(this._t("in_use"))}">${icon("Printer3dNozzle")}</span>` : ""}
+          <span class="tile-actions">${action}${this._tileEditButtons(tool, external, empty, scanning)}</span>
         </div>
-        <div class="spool" title="${esc([`T${tool}`, this._slotMaterial(slot), slot.brand, leftText].filter(Boolean).join(" · "))}">
-          <div class="spool-ring"></div>
-          <div class="spool-hole">${empty ? "" : left ? `<span class="spool-pct">${Math.round(left.percent)}%</span>` : '<span class="spool-core"></span>'}</div>
+        <div class="tile-body">
+          <div class="spool">
+            <div class="spool-ring" style="${ring}"></div>
+            <div class="spool-hole">${empty ? "" : left ? `<span class="spool-pct">${Math.round(left.percent)}%</span>` : '<span class="spool-core"></span>'}</div>
+          </div>
+          <div class="tile-text">
+            <div class="tile-material">${esc(primary)}</div>
+            <div class="tile-meta">${esc(secondary)}</div>
+            <div class="tile-details"><span class="tile-status ${statusClass}">${esc(statusText)}</span>${details ? ` · ${esc(details)}` : ""}</div>
+          </div>
         </div>
-        <div class="tile-text">
-          <div class="tile-material" title="${esc(primary)}">${esc(primary)}</div>
-          <div class="tile-meta" title="${esc(secondary)}">${esc(secondary)}</div>
-          <div class="tile-status ${statusClass}">${esc(status.charAt(0).toUpperCase() + status.slice(1))}</div>
-        </div>
-        <div class="tile-actions">${action}${this._tileEditButtons(tool, external, empty, scanning)}</div>
       </article>`;
   }
 
@@ -1282,78 +1291,61 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .unit-env { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: 0.78rem; opacity: 0.85; white-space: nowrap; }
 .unit-env .icon { width: 14px; height: 14px; }
 .unit-device { overflow: hidden; font-size: 0.72rem; opacity: 0.6; text-overflow: ellipsis; white-space: nowrap; }
-.slot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-@container (min-width: 500px) { .slot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 6px; margin-top: 8px; }
 
-/* Slot tiles: K2-OpenHost .cfs-tile, as AceSlotCard. */
+/* Slot tiles: K2-OpenHost .tile, compact, the whole ACE fits in one row on a wide card. */
 .tile {
-  position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; height: 100%;
-  padding: 12px 8px 6px; overflow: hidden; text-align: center; box-sizing: border-box;
-  border: 1px solid var(--c-line); border-radius: 10px; background: rgba(128, 128, 128, 0.06);
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 7px 6px 7px 8px;
+  overflow: hidden; border: 1px solid var(--c-line); border-radius: 9px; background: rgba(128, 128, 128, 0.06);
 }
 .tile::before {
-  content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--slot-color);
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--slot-color);
   box-shadow: inset 0 -1px 0 var(--slot-outline, transparent);
 }
 .tile--empty { border-style: dashed; background: transparent; }
 .tile--empty::before { background: transparent; }
 .tile--empty .tile-text { opacity: 0.6; }
 .tile--loaded { border-color: var(--c-primary); box-shadow: inset 0 0 0 1px var(--c-primary); }
-.tile-head { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 20px; }
+.tile-head { display: flex; align-items: center; gap: 4px; min-height: 24px; }
 .tile-badge {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
-  box-sizing: border-box; border-radius: 10px; background: rgba(128, 128, 128, 0.22); font-size: 0.72rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: rgba(128, 128, 128, 0.22); font-size: 0.68rem; font-weight: 700;
 }
-.tile-active, .tile-source {
-  overflow: hidden; padding: 1px 6px; border-radius: 9px; font-size: 0.66rem; font-weight: 600;
-  line-height: 16px; text-overflow: ellipsis; white-space: nowrap;
-}
-.tile-active { background: var(--c-primary); color: #fff; }
-.tile-source { margin-left: auto; border: 1px solid rgba(128, 128, 128, 0.45); opacity: 0.85; }
-.spool { position: relative; flex: 0 0 auto; width: 64px; height: 64px; margin: 8px 0 6px; }
+/* Loaded slot: a nozzle mark, the tile border already says it is in use. */
+.tile-active { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+  border-radius: 9px; background: var(--c-primary); color: #fff; flex: 0 0 auto; }
+.tile-active .icon { width: 13px; height: 13px; }
+.tile-actions { display: inline-flex; margin: -4px -4px -4px auto; }
+.tile-actions .icon-btn--sm { width: 28px; height: 28px; }
+.tile-actions .icon-btn--sm .icon { width: 17px; height: 17px; }
+.tile-body { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.spool { position: relative; flex: 0 0 auto; width: 40px; height: 40px; }
 .spool-ring, .spool-hole { position: absolute; border-radius: 50%; }
 .spool-ring { inset: 0; border: 2px dashed rgba(128, 128, 128, 0.5); box-sizing: border-box; }
 .tile:not(.tile--empty) .spool-ring {
-  border: 0; background-color: var(--slot-color);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 2px var(--slot-outline, transparent);
+  border: 0;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.18), 0 0 0 2px var(--slot-outline, transparent);
 }
 /* Feed assist on this slot: a light sector turns on the spool (kept with reduced motion, as Mainsail). */
-.tile--feeding .spool-ring {
-  background-image: conic-gradient(transparent 0deg 320deg, rgba(255, 255, 255, 0.35) 320deg 360deg);
+.tile--feeding .spool-ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(transparent 0deg 320deg, rgba(255, 255, 255, 0.35) 320deg 360deg);
   animation: spool-spin 3s linear infinite;
 }
 @keyframes spool-spin { to { transform: rotate(-360deg); } }
 .spool-hole {
-  inset: 18px; display: flex; align-items: center; justify-content: center;
+  inset: 11px; display: flex; align-items: center; justify-content: center;
   background: rgba(20, 20, 20, 0.88); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 .tile--empty .spool-hole { background: transparent; box-shadow: none; }
-.spool-pct { color: #fff; font-size: 0.6rem; font-weight: 700; line-height: 1; }
-.spool-core { width: 10px; height: 10px; border-radius: 50%; background: var(--slot-color); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
-.tile-text { width: 100%; min-width: 0; }
-.tile-material { overflow: hidden; font-size: 0.98rem; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.tile-meta {
-  display: -webkit-box; overflow: hidden; font-size: 0.76rem; line-height: 1.3; opacity: 0.75;
-  overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-}
-.tile-status { overflow: hidden; font-size: 0.7rem; opacity: 0.75; text-overflow: ellipsis; white-space: nowrap; }
-.tile-status--feeding { color: var(--c-warning); opacity: 1; }
-.tile-status--warning { color: var(--c-warning); }
-.tile-actions { display: flex; justify-content: center; gap: 2px; width: 100%; margin-top: auto; padding-top: 6px; }
-@container (max-width: 499px) {
-  .tile {
-    display: grid; grid-template-columns: 46px minmax(0, 1fr);
-    grid-template-areas: "head head" "spool text" "actions actions";
-    column-gap: 10px; align-items: center; padding: 10px 8px 2px; text-align: left;
-  }
-  .tile-head { grid-area: head; margin-bottom: 6px; }
-  .spool { grid-area: spool; width: 46px; height: 46px; margin: 0; }
-  .spool-hole { inset: 12px; }
-  .spool-pct { font-size: 0.5rem; }
-  .tile-text { grid-area: text; align-self: start; }
-  .tile-material { font-size: 0.92rem; }
-  .tile-actions { grid-area: actions; justify-content: flex-start; margin-left: -6px; padding-top: 2px; }
-}
+.spool-core { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--slot-color); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
+.spool-pct { color: #fff; font-size: 0.55rem; font-weight: 800; line-height: 1; }
+.tile-text { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.tile-material, .tile-meta, .tile-details { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-material { font-size: 0.88rem; font-weight: 700; }
+.tile-meta { font-size: 0.72rem; opacity: 0.75; }
+.tile-details { font-size: 0.68rem; opacity: 0.7; }
+.tile-status--feeding, .tile-status--warning { color: var(--c-warning); font-weight: 600; }
 
 /* Dryer, as AceDryer. */
 .dryer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--c-line); }

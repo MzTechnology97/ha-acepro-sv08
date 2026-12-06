@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.4.0";
+const CARD_VERSION = "0.4.1";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -71,7 +71,7 @@ const STRINGS = {
     active: "Active", src_rfid: "RFID", src_library: "Library", src_manual: "Manual",
     empty: "Empty", not_set: "Not set", no_filament: "No filament", assign: "Assign a filament",
     load: "Load T{tool}", feeding: "feeding",
-    left_of: "{left} of {total} m, ~{grams} g", klipper_estimate: "Klipper estimate",
+    left_of: "{left} of {total} m, ~{grams} g", left_m: "{m} m left", klipper_estimate: "Klipper estimate",
     external: "External spool", ext_spare: "used with the ACE off", ext_in_use: "in use: ACE off",
     dryer: "Dryer", dryer_idle: "Idle", dryer_error: "Error: {status}", dryer_left: "{left} left",
     dry_stop: "Stop", dry_for_unit: "for these spools",
@@ -135,7 +135,7 @@ const STRINGS = {
     active: "Attivo", src_rfid: "RFID", src_library: "Libreria", src_manual: "Manuale",
     empty: "Vuoto", not_set: "Non impostato", no_filament: "Nessun filamento", assign: "Assegna un filamento",
     load: "Carica T{tool}", feeding: "in alimentazione",
-    left_of: "{left} di {total} m, ~{grams} g", klipper_estimate: "stima Klipper",
+    left_of: "{left} di {total} m, ~{grams} g", left_m: "{m} m rimasti", klipper_estimate: "stima Klipper",
     external: "Bobina esterna", ext_spare: "usata con ACE spento", ext_in_use: "in uso: ACE spento",
     dryer: "Essiccatore", dryer_idle: "Inattivo", dryer_error: "Errore: {status}", dryer_left: "{left} rimanenti",
     dry_stop: "Ferma", dry_for_unit: "per queste bobine",
@@ -637,7 +637,6 @@ class AceProSv08Card extends HTMLElement {
       ${this._renderStatusRow(ace)}
       ${this._renderPath(ace)}
       ${this._renderUnit()}
-      ${this._renderExternal(ace)}
       ${this._renderMapping(ace)}
       ${this._renderRunout(ace)}`;
   }
@@ -709,8 +708,8 @@ class AceProSv08Card extends HTMLElement {
     return [
       {
         key: "slot", label: this._t("path_slot"),
-        value: slot ? (slot.external ? `EXT · T${tool}` : `${tool + 1} · T${tool}`) : "--",
-        sub: slot ? (slot.material || "") : "",
+        value: slot ? (slot.external ? this._t("external") : `Slot ${tool + 1}`) : "--",
+        sub: slot ? [slot.material, `T${tool}`].filter(Boolean).join(" · ") : "",
         hint: slot ? [slot.external ? this._t("external") : `Slot ${tool + 1}`, slot.name || slot.brand].filter(Boolean).join(" · ") : this._t("no_slot_feeds"),
         on: !!slot, error: false, color: slot ? slotColor(slot) : null,
       },
@@ -803,7 +802,7 @@ class AceProSv08Card extends HTMLElement {
           <span class="unit-env" title="${esc(this._t("temp_hint"))}">${icon("Thermometer")} ${esc(temp)}</span>
         </header>
         ${device ? `<div class="unit-device" title="${esc(device)}">${esc(device)}</div>` : ""}
-        <div class="slot-grid">${this._slots.map((slot) => this._renderTile(slot)).join("")}</div>
+        <div class="slot-grid">${this._slots.map((slot) => this._renderTile(slot)).join("")}${this._renderExternal(this._ace)}</div>
         ${this._renderDryer()}
       </section>`;
   }
@@ -812,14 +811,8 @@ class AceProSv08Card extends HTMLElement {
   _renderExternal(ace) {
     const ext = ace.external_spool;
     if (!ext || typeof ext.tool !== "number") return "";
-    const off = this._live.enabled === false;
-    return `<section class="unit">
-        <header class="unit-header">
-          <span class="unit-title">${esc(this._t("external"))}</span>
-          <span class="chip chip--xs ${off ? "chip--primary" : ""}">${esc(this._t(off ? "ext_in_use" : "ext_spare"))}</span>
-        </header>
-        <div class="slot-grid">${this._renderTile({ ...ext, status: ext.status || "empty" }, true)}</div>
-      </section>`;
+    // K2-OpenHost: the external spool is the EXT tile after the unit's slots.
+    return this._renderTile({ ...ext, status: ext.status || "empty" }, true);
   }
 
   /** ace.spool_remaining of a tool: Klipper's estimate of the filament left (K2's rfid_percent). */
@@ -853,14 +846,17 @@ class AceProSv08Card extends HTMLElement {
     const statusClass = feeding ? "tile-status--feeding" : (empty || slot.status === "ready" ? "" : "tile-status--warning");
     const action = external ? "" : active
       ? this._btn({ action: "unload", iconName: "Eject", title: this._t("unload_tool", { tool }), disabled: !this._canMove, busy: !!this._busy.unload, cls: "icon-btn--sm icon-btn--warning" })
-      : this._btn({ action: "load", iconName: "Play", title: this._printing ? this._t("while_printing") : this._t("load", { tool }), disabled: !this._canMove || empty, busy: !!this._busy[`load_${tool}`], extra: `data-tool="${tool}"`, cls: "icon-btn--sm icon-btn--primary" });
+      : this._btn({ action: "load", iconName: "Play", title: this._printing ? this._t("while_printing") : this._t("load", { tool }), disabled: !this._canMove || empty, busy: !!this._busy[`load_${tool}`], extra: `data-tool="${tool}"`, cls: "icon-btn--sm" });
     // K2-OpenHost tile: the remaining share is the coloured arc of the spool.
     const ring = empty ? "" : left
       ? `background:conic-gradient(${color} 0deg ${left.percent * 3.6}deg, rgba(128,128,128,0.28) ${left.percent * 3.6}deg 360deg)`
       : `background:${color}`;
-    const details = empty ? "" : [this._t(source), left ? `${Math.round(left.remaining_m)} m` : ""].filter(Boolean).join(" · ");
+    const leftM = left ? this._t("left_m", { m: left.remaining_m.toFixed(left.remaining_m < 10 ? 1 : 0) }) : "";
+    const details = empty ? "" : [this._t(source), leftM].filter(Boolean).join(" · ");
+    const showStatus = scanning || feeding || (!empty && slot.status !== "ready");
     const statusText = status.charAt(0).toUpperCase() + status.slice(1);
-    const tooltip = [external ? this._t("external") : `Slot ${tool + 1}`, `T${tool}`, primary, secondary, statusText, details, leftText]
+    const extNote = external ? this._t(this._live.enabled === false ? "ext_in_use" : "ext_spare") : "";
+    const tooltip = [external ? this._t("external") : `Slot ${tool + 1}`, `T${tool}`, primary, secondary, statusText, details, leftText, extNote]
       .filter(Boolean).join("\n");
     return `<article class="tile ${active ? "tile--loaded" : ""} ${empty ? "tile--empty" : ""} ${feeding ? "tile--feeding" : ""}"
         style="--slot-color:${color};--slot-outline:${colorOutline(color)}" title="${esc(tooltip)}" aria-label="T${tool}: ${esc(primary)}">
@@ -877,7 +873,7 @@ class AceProSv08Card extends HTMLElement {
           <div class="tile-text">
             <div class="tile-material">${esc(primary)}</div>
             <div class="tile-meta">${esc(secondary)}</div>
-            <div class="tile-details"><span class="tile-status ${statusClass}">${esc(statusText)}</span>${details ? ` · ${esc(details)}` : ""}</div>
+            ${showStatus || details ? `<div class="tile-details">${showStatus ? `<span class="tile-status ${statusClass}">${esc(statusText)}</span>${details ? " · " : ""}` : ""}${esc(details)}</div>` : ""}
           </div>
         </div>
       </article>`;
@@ -939,9 +935,9 @@ class AceProSv08Card extends HTMLElement {
           const blocked = row.source === "blocked";
           const sourceCls = blocked ? "chip--error" : row.source === "replaced" ? "chip--warning" : "";
           return `<div class="map-row ${blocked ? "map-row--blocked" : ""}">
-            <span class="step"><span class="dot" style="background:${safeColor(row.color)}"></span>T${esc(row.tool)} · ${esc(row.material || "?")}</span>
+            <span class="chain-step"><span class="dot" style="background:${safeColor(row.color)}"></span>T${esc(row.tool)} · ${esc(row.material || "?")}</span>
             ${icon("ArrowRightThin")}
-            <span class="step"><span class="dot" style="background:${safeColor(row.slot_color)}"></span>${slot === null ? "?" : `Slot ${slot + 1} (T${slot})`}${row.slot_material ? ` · ${esc(row.slot_material)}` : ""}</span>
+            <span class="chain-step"><span class="dot" style="background:${safeColor(row.slot_color)}"></span>${slot === null ? "?" : `Slot ${slot + 1} (T${slot})`}${row.slot_material ? ` · ${esc(row.slot_material)}` : ""}</span>
             <span class="chip chip--xs ${sourceCls}">${esc(this._t(`m_${row.source}`))}</span>
             ${row.color_differs ? `<span class="warn" title="${esc(this._t("color_differs"))}">${icon("Alert")}</span>` : ""}
             ${row.reason ? `<div class="map-reason">${esc(row.reason)}</div>` : ""}
@@ -953,7 +949,7 @@ class AceProSv08Card extends HTMLElement {
   _step(tool) {
     const slot = this._slot(tool);
     const loaded = tool === this._currentTool;
-    return `<span class="step ${loaded ? "step--loaded" : ""}" title="${esc(slot ? this._slotMaterial(slot) : "")}">
+    return `<span class="chain-step ${loaded ? "chain-step--loaded" : ""}" title="${esc(slot ? this._slotMaterial(slot) : "")}">
         <span class="dot" style="background:${slot ? slotColor(slot) : "#888888"}"></span>T${esc(tool)}
         ${loaded ? `<span class="inuse">${esc(this._t("in_use"))}</span>` : ""}</span>`;
   }
@@ -1470,15 +1466,15 @@ button[disabled] { opacity: 0.35; cursor: default; }
 
 
 /* The ACE unit: K2-OpenHost .cfs-unit, as AceUnitGrid. */
-.unit { container-type: inline-size; min-width: 0; margin-top: 12px; padding: 10px; border: 1px solid var(--c-line); border-radius: 12px; }
+.unit { container-type: inline-size; min-width: 0; margin-top: 10px; padding: 8px; border: 1px solid rgba(128, 128, 128, 0.26); border-radius: 12px; }
 .unit--offline { border-style: dashed; }
 .unit--offline .slot-grid { opacity: 0.55; }
-.unit-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; }
-.unit-title { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.02em; }
-.unit-env { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: 0.78rem; opacity: 0.85; white-space: nowrap; }
+.unit-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 20px; margin: 0 2px 6px; }
+.unit-title { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em; }
+.unit-env { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: 0.76rem; opacity: 0.85; white-space: nowrap; }
 .unit-env .icon { width: 14px; height: 14px; }
-.unit-device { overflow: hidden; font-size: 0.72rem; opacity: 0.6; text-overflow: ellipsis; white-space: nowrap; }
-.slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 6px; margin-top: 8px; }
+.unit-device { margin: -4px 2px 6px; overflow: hidden; font-size: 0.72rem; opacity: 0.6; text-overflow: ellipsis; white-space: nowrap; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 6px; }
 
 /* Slot tiles: K2-OpenHost .tile, compact, the whole ACE fits in one row on a wide card. */
 .tile {
@@ -1505,6 +1501,7 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .tile-actions { display: inline-flex; margin: -4px -4px -4px auto; }
 .tile-actions .icon-btn--sm { width: 28px; height: 28px; }
 .tile-actions .icon-btn--sm .icon { width: 17px; height: 17px; }
+@media (pointer: coarse) { .tile-actions .icon-btn--sm { width: 34px; height: 34px; } }
 .tile-body { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .spool { position: relative; flex: 0 0 auto; width: 40px; height: 40px; }
 .spool-ring, .spool-hole { position: absolute; border-radius: 50%; }
@@ -1570,8 +1567,8 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; }
 .group-note { font-size: 0.72rem; font-weight: 400; opacity: 0.65; }
 .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
-.step { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--c-line); border-radius: 10px; font-size: 0.78rem; }
-.step--loaded { border-color: var(--c-primary); }
+.chain-step { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--c-line); border-radius: 10px; font-size: 0.78rem; }
+.chain-step--loaded { border-color: var(--c-primary); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.8); }
 .inuse { padding: 0 5px; border-radius: 8px; background: var(--c-primary); color: #fff; font-size: 0.64rem; font-weight: 600; }
 .caption { font-size: 0.78rem; opacity: 0.7; }

@@ -76,6 +76,12 @@ Un dispositivo **ACE Pro**. Gli slot sono numerati 1-4 come sul pannello: lo slo
 | `acepro_sv08.dry_start` (`material`: PLA, PETG, ABS, ASA, TPU, PA) | `ACE_DRY MATERIAL=...` | ACE collegato |
 | `acepro_sv08.dry_stop` | `ACE_DRY_STOP` | ACE collegato |
 | `acepro_sv08.set_logic` (`name`, `enabled`) | `ACE_SET_LOGIC NAME= ENABLE=` | La logica deve esistere nel driver installato |
+| `acepro_sv08.rfid_scan` (`slot`: 1-4, vuoto = tutti) | `ACE_SCAN_RFID INSTANCE=0 SLOT=` / `ALL=1` | Scan job di OpenACE (`fa_rfid_scan_jobs`); rifiutata in stampa, durante un cambio tool e su uno slot vuoto |
+| `acepro_sv08.assign_slot` (`slot`: 1-5, `filament_id`, `color`) | `ACE_SLOT_ASSIGN T= ID= COLOR=` | Un profilo della libreria con il colore di questa bobina; lo slot 5 è la bobina esterna |
+| `acepro_sv08.set_slot` (`slot`: 1-5, `material`, `color`, `temp`, `preset`) | `ACE_SET_SLOT T= MATERIAL= COLOR= TEMP=` | Un profilo manuale |
+| `acepro_sv08.clear_slot` (`slot`: 1-5) | `ACE_SET_SLOT T= EMPTY=1` | Non sullo slot caricato |
+
+In stampa le azioni di modifica rifiutano lo slot caricato (e la bobina esterna con l'ACE spento), come fa K2-OpenHost.
 
 Carico e scarico durano minuti: l'azione torna appena Moonraker ha il comando
 (`wait: true` per attendere la fine) e un errore arriva come evento
@@ -100,7 +106,9 @@ cambio tool, l'unità ACE con le tile degli slot numerate 1-4 (la bobina gira me
 l'ACE la alimenta, il filamento rimasto è al centro della bobina, pulsanti
 carica/scarica), la bobina esterna, l'essiccatore (preset, quello consigliato
 per le bobine caricate è pieno; *Ferma* durante l'essiccazione), la mappatura di
-stampa e i gruppi runout. L'ingranaggio apre le logiche driver. Le etichette sono in
+stampa e i gruppi runout. L'ingranaggio apre le logiche driver. Il pulsante RFID in alto legge tutti i tag; ogni tile ha una matita che apre
+il filamento dello slot (profilo dalla libreria con filtri marca/materiale e ricerca, oppure profilo manuale; segna
+vuoto; rileggi RFID) e un pulsante che rilegge il suo tag. La libreria si legge a richiesta (`acepro_sv08/library`). Le etichette sono in
 italiano o inglese secondo la lingua di Home Assistant.
 
 ## Test

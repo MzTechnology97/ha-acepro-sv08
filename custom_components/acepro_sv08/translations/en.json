@@ -120,6 +120,86 @@
           "description": "New value."
         }
       }
+    },
+    "rfid_scan": {
+      "name": "Scan RFID",
+      "description": "Reads the RFID tags of the ACE spools (OpenACE scan jobs). The ACE moves the filament to read them, so it is refused while printing.",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4 to read; leave empty to read every slot."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Assign a library profile",
+      "description": "Gives a slot a filament profile of the library (ACE_SLOT_ASSIGN), with this spool's colour.",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4, or 5 for the external spool."
+        },
+        "filament_id": {
+          "name": "Profile",
+          "description": "ID of the library profile, e.g. GEN-PLA."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Colour of this spool, #RRGGBB (optional)."
+        }
+      }
+    },
+    "set_slot": {
+      "name": "Set a manual profile",
+      "description": "Sets a slot's material, colour and temperature by hand (ACE_SET_SLOT).",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4, or 5 for the external spool."
+        },
+        "material": {
+          "name": "Material",
+          "description": "e.g. PLA, PETG."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "#RRGGBB."
+        },
+        "temp": {
+          "name": "Temperature",
+          "description": "Nozzle temperature, 1-300 °C."
+        },
+        "preset": {
+          "name": "OrcaSlicer preset",
+          "description": "Filament preset name sent to OrcaSlicer (optional)."
+        }
+      }
+    },
+    "clear_slot": {
+      "name": "Mark slot empty",
+      "description": "Forgets the filament data saved for a slot (ACE_SET_SLOT EMPTY=1). Not on the loaded slot.",
+      "fields": {
+        "entry_id": {
+          "name": "Printer",
+          "description": "ACE Pro SV08 entry; optional with a single printer."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4, or 5 for the external spool."
+        }
+      }
     }
   },
   "exceptions": {
@@ -170,6 +250,27 @@
     },
     "command_failed": {
       "message": "{command} failed: {error}"
+    },
+    "rfid_unsupported": {
+      "message": "This ACE firmware cannot scan RFID tags on demand (OpenACE scan jobs missing)."
+    },
+    "external_unsupported": {
+      "message": "The ACE driver has no external spool (it needs commit b3bae88 or newer)."
+    },
+    "slot_in_print": {
+      "message": "Slot {slot} feeds the print in progress: it cannot be changed now."
+    },
+    "slot_loaded_clear": {
+      "message": "Slot {slot} is loaded: unload it before marking it empty."
+    },
+    "invalid_text": {
+      "message": "The {field} contains characters Klipper cannot take (\", \\, ;, # or *)."
+    },
+    "invalid_color": {
+      "message": "\"{color}\" is not a colour: use #RRGGBB."
+    },
+    "invalid_temp": {
+      "message": "Temperature {temp} is outside 1-300 °C."
     }
   }
 }

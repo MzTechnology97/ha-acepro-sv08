@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.2.0";
+const CARD_VERSION = "0.3.0";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -32,6 +32,16 @@ const ICONS = {
   AlertCircleOutline: "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z",
   Printer3dNozzle: "M7,2H17V8H19V13H16.5L13,17H11L7.5,13H5V8H7V2M10,22H2V20H10A1,1 0 0,0 11,19V18H13V19A3,3 0 0,1 10,22Z",
   Alert: "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z",
+  NfcSearchVariant: "M16.5,12C19,12 21,14 21,16.5C21,17.38 20.76,18.21 20.32,18.9L23.4,22L22,23.39L18.89,20.32C18.2,20.75 17.38,21 16.5,21C14,21 12,19 12,16.5C12,14 14,12 16.5,12M16.5,14A2.5,2.5 0 0,0 14,16.5A2.5,2.5 0 0,0 16.5,19C17.89,19 19,17.88 19,16.5A2.5,2.5 0 0,0 16.5,14M18,6V10.18C17.33,10 16.66,9.97 16,10V8H13V10.28L13.53,10.72C12.34,11.33 11.35,12.3 10.72,13.53C10.28,13.17 10,12.62 10,12C10,11.26 10.41,10.62 11,10.28V8A2,2 0 0,1 13,6H18M6,18V6H8L10,6V8H8V16H10C9.96,16.68 10,17.35 10.17,18H6M20,4H4V20H11C11.53,20.8 12.21,21.5 13.03,22H4C2.89,22 2,21.1 2,20V4A2,2 0 0,1 4,2H20A2,2 0 0,1 22,4V13.04C21.5,12.24 20.82,11.54 20,11V4Z",
+  Pencil: "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
+  Refresh: "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",
+  Close: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+  ContentSave: "M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z",
+  Eraser: "M16.24,3.56L21.19,8.5C21.97,9.29 21.97,10.55 21.19,11.34L12,20.53C10.44,22.09 7.91,22.09 6.34,20.53L2.81,17C2.03,16.21 2.03,14.95 2.81,14.16L13.41,3.56C14.2,2.78 15.46,2.78 16.24,3.56M4.22,15.58L7.76,19.11C8.54,19.9 9.8,19.9 10.59,19.11L14.12,15.58L9.17,10.63L4.22,15.58Z",
+  Magnify: "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",
+  InformationOutline: "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z",
+  PackageVariantClosed: "M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L10.11,5.22L16,8.61L17.96,7.5L12,4.15M6.04,7.5L12,10.85L13.96,9.75L8.08,6.35L6.04,7.5M5,15.91L11,19.29V12.58L5,9.21V15.91M19,15.91V9.21L13,12.58V19.29L19,15.91Z",
+  NfcVariant: "M18,6H13A2,2 0 0,0 11,8V10.28C10.41,10.62 10,11.26 10,12A2,2 0 0,0 12,14C13.11,14 14,13.1 14,12C14,11.26 13.6,10.62 13,10.28V8H16V16H8V8H10V6H8L6,6V18H18M20,20H4V4H20M20,2H4A2,2 0 0,0 2,4V20A2,2 0 0,0 4,22H20C21.11,22 22,21.1 22,20V4C22,2.89 21.11,2 20,2Z",
 };
 
 const STRINGS = {
@@ -79,6 +89,20 @@ const STRINGS = {
     confirm_load: "Load T{tool} ({name})? The printer heats, unloads the current tool and purges the new filament.",
     confirm_unload: "Unload T{tool} back into the ACE?",
     confirm_dry_stop: "Stop drying? It turns off the ACE heater and fans.",
+    scan_all: "Scan RFID tags", rescan: "Reread RFID of T{tool}", scanning: "reading RFID…",
+    confirm_scan_all: "Read the RFID tags of every spool? The ACE moves each filament a little to read it.",
+    confirm_scan: "Reread the RFID tag of T{tool}? The ACE moves the filament a little to read it.",
+    edit_slot: "Edit filament", edit_locked: "This spool feeds the print in progress",
+    dlg_edit: "Slot filament", slot_label: "Slot {n} · T{tool}", ext_label: "External spool · T{tool}",
+    tab_library: "Library", tab_manual: "Manual", brand: "Brand", material: "Material", all: "All",
+    search: "Search name, brand or ID", profiles_count: "{n} matching profiles", no_profiles: "No matching profile in the library",
+    no_library: "Filament library not available: {error}", loading_library: "Loading the filament library…",
+    color_spool: "Spool colour", temp_field: "Nozzle °C", preset_field: "OrcaSlicer preset", current: "Current",
+    generic: "Generic", system_profile: "system",
+    library_note: "The profile comes from the library; the colour is stored on this slot only.",
+    manual_note: "Material, colour and temperature are stored on this slot only.",
+    save: "Save", clear_slot: "Mark empty", close: "Close", reread_btn: "Reread RFID",
+    confirm_clear: "Mark T{tool} empty? Only the filament data saved for the slot is deleted.",
     cancel: "Cancel", confirm: "Confirm", sent: "Sent: {cmd}", failed: "Failed: {err}",
   },
   it: {
@@ -125,6 +149,20 @@ const STRINGS = {
     confirm_load: "Caricare T{tool} ({name})? La stampante scalda, scarica il tool attuale e spurga il nuovo filamento.",
     confirm_unload: "Scaricare T{tool} riportandolo nell'ACE?",
     confirm_dry_stop: "Fermare l'essiccazione? Spegne il riscaldatore e le ventole dell'ACE.",
+    scan_all: "Scansiona i tag RFID", rescan: "Rileggi RFID di T{tool}", scanning: "lettura RFID…",
+    confirm_scan_all: "Leggere i tag RFID di tutte le bobine? L'ACE muove un poco ogni filamento per leggerlo.",
+    confirm_scan: "Rileggere il tag RFID di T{tool}? L'ACE muove un poco il filamento per leggerlo.",
+    edit_slot: "Modifica il filamento", edit_locked: "Questa bobina alimenta la stampa in corso",
+    dlg_edit: "Filamento dello slot", slot_label: "Slot {n} · T{tool}", ext_label: "Bobina esterna · T{tool}",
+    tab_library: "Libreria", tab_manual: "Manuale", brand: "Marca", material: "Materiale", all: "Tutti",
+    search: "Cerca nome, marca o ID", profiles_count: "{n} profili corrispondenti", no_profiles: "Nessun profilo corrispondente in libreria",
+    no_library: "Libreria filamenti non disponibile: {error}", loading_library: "Caricamento della libreria filamenti…",
+    color_spool: "Colore della bobina", temp_field: "Ugello °C", preset_field: "Preset OrcaSlicer", current: "Attuale",
+    generic: "Generico", system_profile: "di sistema",
+    library_note: "Il profilo arriva dalla libreria; il colore vale solo per questo slot.",
+    manual_note: "Materiale, colore e temperatura valgono solo per questo slot.",
+    save: "Salva", clear_slot: "Segna vuoto", close: "Chiudi", reread_btn: "Rileggi RFID",
+    confirm_clear: "Segnare T{tool} come vuoto? Vengono cancellati solo i dati del filamento salvati per lo slot.",
     cancel: "Annulla", confirm: "Conferma", sent: "Inviato: {cmd}", failed: "Non riuscito: {err}",
   },
 };
@@ -223,6 +261,8 @@ class AceProSv08Card extends HTMLElement {
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
+      this.shadowRoot.addEventListener("input", (event) => this._onInput(event));
+      this.shadowRoot.addEventListener("change", (event) => this._onInput(event, true));
     }
     // Another printer means another subscription.
     if (this._subscribedEntry !== undefined && this._subscribedEntry !== (this._config.entry_id || null)) {
@@ -302,6 +342,7 @@ class AceProSv08Card extends HTMLElement {
     this._signature = signature;
     this._live = payload;
     this._render();
+    if (this._edit) this._renderDialogStatus();
   }
 
   get _table() {
@@ -355,6 +396,30 @@ class AceProSv08Card extends HTMLElement {
     return [...(this._unit.slots || [])].sort((a, b) => a.index - b.index);
   }
 
+  /** OpenACE reads tags on demand (fa_rfid_scan_jobs), as Mainsail canScan. */
+  get _scanSupported() {
+    return !!this._unit.firmware_features?.fa_rfid_scan_jobs;
+  }
+
+  /** aceCanRfidScan: the ACE moves the filament, so not while printing. */
+  get _canScan() {
+    return this._online && this._unitConnected && !this._printing && !this._ace?.toolchange_in_progress;
+  }
+
+  /** Our command is running, or the firmware still has this slot queued or reading. */
+  _scanning(tool) {
+    const job = this._unit.rfid_job || {};
+    return !!this._busy[`scan_${tool}`] || !!this._busy.scan_all
+      || ((job.pending_mask || 0) & (1 << tool)) !== 0 || job.active_slot_plus1 === tool + 1;
+  }
+
+  /** During a print the loaded slot, or the external spool with the ACE off, is locked. */
+  _editLocked(tool, external) {
+    if (!this._online) return true;
+    if (!this._printing) return false;
+    return external ? this._live?.enabled === false : tool === this._currentTool;
+  }
+
   _slot(tool) {
     return this._slots.find((s) => s.index === tool) || null;
   }
@@ -406,6 +471,40 @@ class AceProSv08Card extends HTMLElement {
       case "dry-stop":
         this._ask(this._t("confirm_dry_stop"), "dry_stop", {}, "ACE_DRY_STOP", "dry");
         break;
+      case "scan-all":
+        if (this._canScan) this._ask(this._t("confirm_scan_all"), "rfid_scan", {}, "ACE_SCAN_RFID INSTANCE=0 ALL=1", "scan_all");
+        break;
+      case "scan":
+        if (this._canScan) this._ask(this._t("confirm_scan", { tool }), "rfid_scan", { slot: tool + 1 }, `ACE_SCAN_RFID INSTANCE=0 SLOT=${tool}`, `scan_${tool}`);
+        break;
+      case "edit": {
+        const external = target.dataset.ext === "1";
+        if (!this._editLocked(tool, external)) this._openDialog(tool, external);
+        break;
+      }
+      case "dlg-close":
+        this._dlg?.close();
+        break;
+      case "dlg-tab":
+        if (this._edit) { this._edit.tab = target.dataset.tab; this._renderDialog(); }
+        break;
+      case "dlg-pick":
+        this._pickProfile(target.dataset.id);
+        break;
+      case "dlg-save":
+        this._saveDialog();
+        break;
+      case "dlg-clear":
+        this._clearDialogSlot();
+        break;
+      case "dlg-reread": {
+        const e = this._edit;
+        if (e && !e.external && this._canScan) {
+          this._dlg.close();
+          this._ask(this._t("confirm_scan", { tool: e.tool }), "rfid_scan", { slot: e.tool + 1 }, `ACE_SCAN_RFID INSTANCE=0 SLOT=${e.tool}`, `scan_${e.tool}`);
+        }
+        break;
+      }
       case "confirm-yes": {
         const { service, data, gcode, key } = this._confirmAction || {};
         this._confirmAction = null;
@@ -465,7 +564,16 @@ class AceProSv08Card extends HTMLElement {
     } else {
       body = this._renderBody(ace);
     }
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style>
+    // The dialog lives outside the re-rendered card, so a status update does
+    // not wipe what is being typed into it.
+    if (!this._main) {
+      this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="main"></div><dialog class="dlg"></dialog>`;
+      this._main = this.shadowRoot.querySelector(".main");
+      this._dlg = this.shadowRoot.querySelector(".dlg");
+      this._dlg.addEventListener("close", () => { this._edit = null; this._dlg.innerHTML = ""; });
+      this._dlg.addEventListener("click", (event) => { if (event.target === this._dlg) this._dlg.close(); });
+    }
+    this._main.innerHTML = `
       <ha-card>
         <div class="wrap">
           <header class="head">
@@ -499,7 +607,12 @@ class AceProSv08Card extends HTMLElement {
           </button>`).join("")}
         <div class="menu-version">${esc([this._unit.firmware ? `fw ${this._unit.firmware}` : "", `card v${CARD_VERSION}`].filter(Boolean).join(" · "))}</div>
       </div>` : "";
+    const scan = this._scanSupported
+      ? this._btn({ action: "scan-all", iconName: "NfcSearchVariant", title: this._printing ? this._t("while_printing") : this._t("scan_all"),
+        disabled: !this._canScan, busy: !!this._busy.scan_all })
+      : "";
     return `<span class="head-actions">
+        ${scan}
         ${this._btn({ action: "unload", iconName: "Eject", title: unloadTitle, disabled: !canUnload, busy: !!this._busy.unload })}
         <span class="menu-anchor">
           ${this._btn({ action: "menu", iconName: "Cog", title: this._t("settings"), cls: "menu-btn", extra: `aria-expanded="${this._menuOpen}"` })}
@@ -619,7 +732,8 @@ class AceProSv08Card extends HTMLElement {
       const parts = [profile, slot.temp ? `${slot.temp} °C` : ""].filter(Boolean);
       secondary = parts.length ? parts.join(" · ") : this._t("assign");
     }
-    const status = feeding ? this._t("feeding") : (this._state(slot.status) || this._t("st_unknown"));
+    const scanning = !external && !empty && this._scanning(tool);
+    const status = scanning ? this._t("scanning") : feeding ? this._t("feeding") : (this._state(slot.status) || this._t("st_unknown"));
     const statusClass = feeding ? "tile-status--feeding" : (empty || slot.status === "ready" ? "" : "tile-status--warning");
     const action = external ? "" : active
       ? this._btn({ action: "unload", iconName: "Eject", title: this._t("unload_tool", { tool }), disabled: !this._canMove, busy: !!this._busy.unload, cls: "icon-btn--sm icon-btn--warning" })
@@ -640,8 +754,19 @@ class AceProSv08Card extends HTMLElement {
           <div class="tile-meta" title="${esc(secondary)}">${esc(secondary)}</div>
           <div class="tile-status ${statusClass}">${esc(status.charAt(0).toUpperCase() + status.slice(1))}</div>
         </div>
-        <div class="tile-actions">${action}</div>
+        <div class="tile-actions">${action}${this._tileEditButtons(tool, external, empty, scanning)}</div>
       </article>`;
+  }
+
+  _tileEditButtons(tool, external, empty, scanning) {
+    const locked = this._editLocked(tool, external);
+    let html = this._btn({ action: "edit", iconName: "Pencil", title: locked && this._printing ? this._t("edit_locked") : this._t("edit_slot"),
+      disabled: locked, extra: `data-tool="${tool}" data-ext="${external ? 1 : 0}"`, cls: "icon-btn--sm" });
+    if (!external && !empty && this._scanSupported) {
+      html += this._btn({ action: "scan", iconName: "Refresh", title: this._printing ? this._t("while_printing") : this._t("rescan", { tool }),
+        disabled: !this._canScan, busy: scanning, extra: `data-tool="${tool}"`, cls: "icon-btn--sm" });
+    }
+    return html;
   }
 
   /** AceDryer with the ACE_DRY presets as buttons; the gentlest preset for the loaded spools is filled. */
@@ -737,6 +862,324 @@ class AceProSv08Card extends HTMLElement {
         <header class="framed-header">${icon("SwapHorizontal", "icon--primary")}<span>${esc(this._t("runout_swap"))}</span><span class="framed-note">Auto</span></header>
         ${content}
       </section>`;
+  }
+
+  // ------------------------------------------------- slot filament dialog
+  // Port of K2-OpenHost's slot dialog (and Mainsail AceSlotDialog): a library
+  // profile with this spool's colour (ACE_SLOT_ASSIGN), or a manual profile
+  // (ACE_SET_SLOT). Slot n is tool T(n-1); the external spool is slot 5.
+
+  /** Library from acepro_sv08/library, user profiles first (null until loaded). */
+  _library() {
+    return Array.isArray(this._library_) ? this._library_ : null;
+  }
+
+  async _loadLibrary(refresh = false) {
+    if (!this._hass?.connection || this._libraryLoading) return;
+    const hadLibrary = !!this._library();
+    this._libraryLoading = true;
+    this._libraryError = null;
+    try {
+      const message = { type: `${DOMAIN}/library`, refresh };
+      const entryId = this._config.entry_id || this._live?.entry_id;
+      if (entryId) message.entry_id = entryId;
+      const result = await this._hass.connection.sendMessagePromise(message);
+      this._library_ = (result?.filaments || []).filter((f) => f && f.id);
+    } catch (err) {
+      this._libraryError = err?.message || String(err);
+    } finally {
+      this._libraryLoading = false;
+    }
+    // The first load sets the dialog up again so the slot is matched against
+    // the library; a refresh only redraws the list, keeping what was picked.
+    if (this._edit && this._dlg?.open && hadLibrary) this._renderDialogList();
+    else if (this._edit && this._dlg?.open) this._openDialog(this._edit.tool, this._edit.external, false);
+  }
+
+  _validColor(value) {
+    const text = String(value || "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(text)) return text.toUpperCase();
+    if (/^[0-9a-f]{6}$/i.test(text)) return `#${text.toUpperCase()}`;
+    return null;
+  }
+
+  _matchProfile(slot, library) {
+    if (!library || !slot) return null;
+    if (slot.filament_id) {
+      const byId = library.find((f) => f.id === String(slot.filament_id).toUpperCase());
+      if (byId) return byId;
+    }
+    if (slot.status === "empty") return null;
+    const candidates = library.filter((f) => (!slot.brand || f.brand === slot.brand)
+      && (!slot.material || f.material === slot.material) && (!slot.name || f.name === slot.name));
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  _dialogSlot() {
+    const e = this._edit;
+    if (!e || !this._ace) return null;
+    if (!e.external) return this._slot(e.tool);
+    const ext = this._ace.external_spool;
+    return ext && typeof ext.tool === "number" ? { ...ext, status: ext.status || "empty" } : null;
+  }
+
+  _openDialog(tool, external, load = true) {
+    if (!this._dlg) return;
+    if (load) this._loadLibrary();
+    this._edit = { tool, external };
+    const slot = this._dialogSlot();
+    if (!slot) { this._edit = null; return; }
+    const library = this._library();
+    const match = this._matchProfile(slot, library);
+    const empty = slot.status === "empty";
+    const color = (!empty && this._validColor(rgbHex(slot.color))) || this._validColor(match?.color) || "#808080";
+    const temp = Number(slot.temp);
+    this._edit = {
+      tool,
+      external,
+      tab: (slot.source === "manual" && !slot.filament_id && !empty) || (library && !library.length) ? "manual" : "library",
+      brand: match?.brand || "",
+      material: match?.material || "",
+      search: "",
+      selectedId: match?.id || null,
+      color,
+      m_material: !empty && slot.material ? slot.material : "PLA",
+      m_color: color,
+      m_temp: Number.isInteger(temp) && temp >= 1 && temp <= 300 ? String(temp) : "",
+      m_preset: slot.custom_name || "",
+    };
+    this._renderDialog();
+    if (!this._dlg.open) this._dlg.showModal();
+  }
+
+  _slotNumber(e) {
+    return e.external ? 5 : e.tool + 1;
+  }
+
+  _slotLabel(e) {
+    return e.external ? this._t("ext_label", { tool: e.tool }) : this._t("slot_label", { n: e.tool + 1, tool: e.tool });
+  }
+
+  _matchingProfiles(library) {
+    const e = this._edit;
+    const needle = e.search.trim().toLowerCase();
+    return (library || []).filter((f) => {
+      if (e.brand && f.brand !== e.brand) return false;
+      if (e.material && f.material !== e.material) return false;
+      if (needle && !`${f.name} ${f.brand} ${f.material} ${f.id}`.toLowerCase().includes(needle)) return false;
+      return true;
+    });
+  }
+
+  _onInput(event, isChange = false) {
+    const field = event.target?.dataset?.field;
+    if (!field || !this._edit) return;
+    const e = this._edit;
+    const value = event.target.value;
+    const library = this._library();
+    switch (field) {
+      case "brand":
+        e.brand = value;
+        if (e.selectedId && e.brand && library?.find((f) => f.id === e.selectedId)?.brand !== e.brand) e.selectedId = null;
+        this._renderDialog();
+        break;
+      case "material":
+        e.material = value;
+        if (e.selectedId && e.material && library?.find((f) => f.id === e.selectedId)?.material !== e.material) e.selectedId = null;
+        this._renderDialog();
+        break;
+      case "search":
+        e.search = value;
+        this._renderDialogList();
+        break;
+      case "color":
+      case "m_color": {
+        e[field] = this._validColor(value) || e[field];
+        const hex = this._dlg.querySelector(`[data-field="${field}_hex"]`);
+        if (hex) hex.value = e[field];
+        this._renderDialogStatus();
+        break;
+      }
+      case "color_hex":
+      case "m_color_hex": {
+        const key = field.replace("_hex", "");
+        const color = this._validColor(value);
+        if (color) {
+          e[key] = color;
+          const picker = this._dlg.querySelector(`[data-field="${key}"]`);
+          if (picker) picker.value = color.toLowerCase();
+        }
+        if (isChange) event.target.value = e[key];
+        this._renderDialogStatus();
+        break;
+      }
+      default:
+        e[field] = value;
+        this._renderDialogStatus();
+        break;
+    }
+  }
+
+  _pickProfile(id) {
+    const profile = this._library()?.find((f) => f.id === id);
+    if (!profile || !this._edit) return;
+    const slot = this._dialogSlot();
+    this._edit.selectedId = id;
+    this._edit.brand = profile.brand || "";
+    this._edit.material = profile.material || "";
+    // An empty slot takes the profile's colour; a spool keeps its own.
+    if ((!slot || slot.status === "empty") && this._validColor(profile.color)) this._edit.color = this._validColor(profile.color);
+    this._renderDialog();
+  }
+
+  _manualValid() {
+    const e = this._edit;
+    const temp = Number(e.m_temp);
+    return !!e.m_material.trim() && !!this._validColor(e.m_color) && Number.isInteger(temp) && temp >= 1 && temp <= 300;
+  }
+
+  _canSaveDialog() {
+    const e = this._edit;
+    if (!e || !this._dialogSlot() || this._editLocked(e.tool, e.external)) return false;
+    if (e.tab === "library") return !!e.selectedId && !!this._validColor(e.color);
+    return this._manualValid();
+  }
+
+  _saveDialog() {
+    if (!this._canSaveDialog()) return;
+    const e = this._edit;
+    const slot = this._slotNumber(e);
+    if (e.tab === "library") {
+      const color = this._validColor(e.color);
+      this._call("assign_slot", { slot, filament_id: e.selectedId, color },
+        `ACE_SLOT_ASSIGN T=${e.tool} ID=${e.selectedId}`, `edit_${e.tool}`);
+    } else {
+      const data = { slot, material: e.m_material.trim().toUpperCase(), color: this._validColor(e.m_color), temp: Number(e.m_temp) };
+      if (e.m_preset.trim()) data.preset = e.m_preset.trim();
+      this._call("set_slot", data, `ACE_SET_SLOT T=${e.tool} MATERIAL=${data.material} TEMP=${data.temp}`, `edit_${e.tool}`);
+    }
+    this._dlg.close();
+  }
+
+  /** "Segna vuoto": not on the loaded slot (AceSlotDialog markEmpty). */
+  _canClearDialogSlot() {
+    const e = this._edit;
+    const slot = this._dialogSlot();
+    if (!e || !slot || slot.status === "empty" || this._editLocked(e.tool, e.external)) return false;
+    return e.external || e.tool !== this._currentTool;
+  }
+
+  _clearDialogSlot() {
+    if (!this._canClearDialogSlot()) return;
+    const e = this._edit;
+    const slot = this._slotNumber(e);
+    const tool = e.tool;
+    this._dlg.close();
+    this._ask(this._t("confirm_clear", { tool }), "clear_slot", { slot }, `ACE_SET_SLOT T=${tool} EMPTY=1`, `edit_${tool}`);
+  }
+
+  _renderDialog() {
+    if (!this._dlg || !this._edit) return;
+    const slot = this._dialogSlot();
+    if (!slot) { this._dlg.close(); return; }
+    const e = this._edit;
+    const head = `<header class="dlg-head">
+        ${icon("PackageVariantClosed", "dlg-icon")}
+        <div class="dlg-heading"><div>${esc(this._t("dlg_edit"))}</div><div class="dlg-sub">${esc(this._slotLabel(e))}</div></div>
+        ${this._btn({ action: "dlg-close", iconName: "Close", title: this._t("close") })}
+      </header>`;
+    const clear = this._canClearDialogSlot()
+      ? `<button class="text-btn text-btn--danger" data-action="dlg-clear">${icon("Eraser")}${esc(this._t("clear_slot"))}</button>` : "";
+    const reread = !e.external && slot.status !== "empty" && this._scanSupported
+      ? `<button class="text-btn" data-action="dlg-reread" ${this._canScan ? "" : "disabled"}>${icon("NfcVariant")}${esc(this._t("reread_btn"))}</button>` : "";
+    this._dlg.innerHTML = `${head}<div class="dlg-body">${this._renderEditor(slot)}</div>
+      <footer class="dlg-actions">${clear}${reread}<span class="spacer"></span>
+        <button class="text-btn" data-action="dlg-close">${esc(this._t("cancel"))}</button>
+        <button class="text-btn text-btn--primary" data-action="dlg-save">${icon("ContentSave")}${esc(this._t("save"))}</button></footer>`;
+    this._renderDialogList();
+    this._renderDialogStatus();
+  }
+
+  _renderEditor(slot) {
+    const e = this._edit;
+    const library = this._library();
+    const tabs = `<div class="dlg-tabs" role="tablist">
+        ${["library", "manual"].map((tab) => `<button class="dlg-tab ${e.tab === tab ? "dlg-tab--on" : ""}" role="tab"
+          aria-selected="${e.tab === tab}" data-action="dlg-tab" data-tab="${tab}">${esc(this._t(`tab_${tab}`))}</button>`).join("")}
+      </div>`;
+    const color = slotColor(slot);
+    const what = [this._slotMaterial(slot), slot.name || slot.brand, slot.temp ? `${slot.temp} °C` : ""].filter(Boolean).join(" · ");
+    const current = `<div class="dlg-label">${esc(this._t("current"))}</div>
+      <div class="dlg-current"><span class="pdot" style="--slot-color:${color};--slot-outline:${colorOutline(color)}"></span>
+        <span>${esc(slot.status === "empty" ? this._t("empty") : what || this._t("not_set"))}</span></div>`;
+    let pane;
+    if (e.tab === "library") {
+      if (!library) {
+        pane = this._libraryError
+          ? `<div class="alert alert--warning">${esc(this._t("no_library", { error: this._libraryError }))}</div>`
+          : `<div class="notice">${esc(this._t("loading_library"))}</div>`;
+      } else {
+        const brands = [...new Set(library.map((f) => f.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const materials = [...new Set(library.filter((f) => !e.brand || f.brand === e.brand).map((f) => f.material).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+        const opt = (values, selected) => `<option value="">${esc(this._t("all"))}</option>`
+          + values.map((v) => `<option value="${esc(v)}" ${v === selected ? "selected" : ""}>${esc(v)}</option>`).join("");
+        pane = `<div class="dlg-grid">
+            <label class="field"><span>${esc(this._t("brand"))}</span><select data-field="brand">${opt(brands, e.brand)}</select></label>
+            <label class="field"><span>${esc(this._t("material"))}</span><select data-field="material">${opt(materials, e.material)}</select></label>
+          </div>
+          <label class="field field--search">${icon("Magnify")}<input type="search" data-field="search" value="${esc(e.search)}"
+            placeholder="${esc(this._t("search"))}" autocomplete="off"></label>
+          <div class="dlg-hint dlg-count"></div>
+          <div class="plist" role="listbox"></div>
+          <div class="dlg-grid dlg-color">
+            <label class="field"><span>${esc(this._t("color_spool"))}</span>
+              <span class="color-row"><input type="color" data-field="color" value="${esc(e.color.toLowerCase())}">
+              <input type="text" data-field="color_hex" value="${esc(e.color)}" maxlength="7" spellcheck="false"></span></label>
+          </div>
+          <p class="dlg-hint">${icon("InformationOutline")} ${esc(this._t("library_note"))}</p>`;
+      }
+    } else {
+      const known = [...new Set((library || []).map((f) => f.material).filter(Boolean))].sort();
+      pane = `<datalist id="acesv08-materials">${known.map((m) => `<option value="${esc(m)}"></option>`).join("")}</datalist>
+        <div class="dlg-grid">
+          <label class="field"><span>${esc(this._t("material"))} *</span><input type="text" data-field="m_material" list="acesv08-materials"
+            value="${esc(e.m_material)}" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>${esc(this._t("color_spool"))} *</span>
+            <span class="color-row"><input type="color" data-field="m_color" value="${esc(e.m_color.toLowerCase())}">
+            <input type="text" data-field="m_color_hex" value="${esc(e.m_color)}" maxlength="7" spellcheck="false"></span></label>
+          <label class="field"><span>${esc(this._t("temp_field"))} *</span><input type="number" data-field="m_temp" min="1" max="300" step="1"
+            value="${esc(e.m_temp)}"></label>
+          <label class="field"><span>${esc(this._t("preset_field"))}</span><input type="text" data-field="m_preset" value="${esc(e.m_preset)}"></label>
+        </div>
+        <p class="dlg-hint">${icon("InformationOutline")} ${esc(this._t("manual_note"))}</p>`;
+    }
+    return `${tabs}<div class="dlg-pane">${pane}</div>${current}`;
+  }
+
+  _renderDialogList() {
+    const list = this._dlg?.querySelector(".plist");
+    if (!list || !this._edit) return;
+    const items = this._matchingProfiles(this._library());
+    const count = this._dlg.querySelector(".dlg-count");
+    if (count) count.textContent = this._t("profiles_count", { n: items.length });
+    if (!items.length) { list.innerHTML = `<div class="plist-empty">${esc(this._t("no_profiles"))}</div>`; return; }
+    list.innerHTML = items.slice(0, 200).map((f) => {
+      const color = this._validColor(f.color) || "#808080";
+      const selected = f.id === this._edit.selectedId;
+      const detail = [f.brand || this._t("generic"), f.material, f.target_temp ? `${f.target_temp} °C` : "", f.system ? this._t("system_profile") : "", f.id]
+        .filter(Boolean).join(" · ");
+      return `<button class="prow ${selected ? "prow--on" : ""}" role="option" aria-selected="${selected}" data-action="dlg-pick" data-id="${esc(f.id)}">
+          <span class="pdot" style="--slot-color:${color};--slot-outline:${colorOutline(color)}"></span>
+          <span class="prow-text"><span class="prow-name">${esc(f.name || f.id)}</span><span class="prow-detail">${esc(detail)}</span></span>
+        </button>`;
+    }).join("");
+    list.querySelector(".prow--on")?.scrollIntoView({ block: "nearest" });
+  }
+
+  _renderDialogStatus() {
+    const save = this._dlg?.querySelector('[data-action="dlg-save"]');
+    if (save) save.disabled = !this._canSaveDialog();
   }
 
   _renderConfirm() {
@@ -956,6 +1399,76 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .toast {
   margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem;
   background: color-mix(in srgb, var(--c-success) 18%, transparent);
+}
+.dlg {
+  width: min(560px, calc(100vw - 16px)); max-height: min(88vh, 760px); padding: 0; border: 1px solid var(--c-line);
+  border-radius: 14px; background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); overflow: hidden; font-family: inherit;
+}
+.dlg[open] { display: flex; flex-direction: column; }
+.dlg::backdrop { background: rgba(0, 0, 0, 0.55); }
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 12px 8px 10px 16px; border-bottom: 1px solid var(--c-line); }
+.dlg-icon { width: 22px; height: 22px; }
+.dlg-heading { flex: 1 1 auto; min-width: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.2; }
+.dlg-sub { font-size: 0.78rem; opacity: 0.7; font-weight: 400; }
+.dlg-body { flex: 1 1 auto; overflow: auto; padding: 12px 16px 6px; }
+.dlg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--c-line); }
+.dlg-actions .spacer { flex: 1 1 auto; }
+.dlg-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--c-line); }
+.dlg-tab {
+  border: 0; border-bottom: 2px solid transparent; background: transparent; color: inherit; font: inherit;
+  font-size: 0.88rem; font-weight: 600; padding: 8px 14px; cursor: pointer; opacity: 0.7;
+}
+.dlg-tab--on { border-bottom-color: var(--c-primary); color: var(--c-primary); opacity: 1; }
+.dlg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.75rem; }
+.field > span:first-child { opacity: 0.75; font-weight: 600; }
+.field--wide { grid-column: 1 / -1; }
+.field input, .field select {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 8px; background: rgba(128, 128, 128, 0.1); color: inherit; font: inherit; font-size: 0.9rem;
+}
+.field select option { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); }
+.field input:focus, .field select:focus { outline: 2px solid var(--c-primary); outline-offset: -1px; }
+.field--search { position: relative; margin-top: 10px; }
+.field--search .icon { position: absolute; left: 10px; top: 9px; opacity: 0.6; }
+.field--search input { padding-left: 34px; }
+.color-row { display: flex; gap: 6px; }
+.color-row input[type="color"] { flex: 0 0 44px; width: 44px; padding: 2px; cursor: pointer; }
+.color-row input[type="text"] { font-family: var(--code-font-family, monospace); text-transform: uppercase; }
+.dlg-color { margin-top: 10px; }
+.dlg-hint { margin: 6px 0 0; font-size: 0.74rem; opacity: 0.7; display: flex; gap: 6px; align-items: flex-start; }
+.dlg-hint .icon { width: 15px; height: 15px; }
+.plist {
+  max-height: 240px; overflow: auto; margin-top: 4px; border: 1px solid var(--c-line); border-radius: 10px;
+  background: rgba(128, 128, 128, 0.05);
+}
+.plist-empty { padding: 14px; font-size: 0.82rem; opacity: 0.7; }
+.prow {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.prow:last-child { border-bottom: 0; }
+.prow:hover { background: rgba(128, 128, 128, 0.12); }
+.prow--on { background: color-mix(in srgb, var(--c-primary) 18%, transparent); box-shadow: inset 3px 0 0 var(--c-primary); }
+.prow-text { display: flex; flex-direction: column; min-width: 0; }
+.prow-name, .prow-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow-name { font-size: 0.88rem; font-weight: 600; }
+.prow-detail { font-size: 0.72rem; opacity: 0.7; }
+.dlg-label { margin: 14px 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.dlg-current { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px dashed rgba(128, 128, 128, 0.45); border-radius: 8px; font-size: 0.85rem; }
+.pdot {
+  display: inline-block; flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: var(--slot-color);
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.6), 0 0 0 3px var(--slot-outline, transparent);
+}
+.text-btn { display: inline-flex; align-items: center; gap: 6px; }
+.text-btn .icon { width: 16px; height: 16px; }
+.text-btn[disabled] { opacity: 0.4; cursor: default; }
+.text-btn--danger { color: var(--c-error); }
+.alert--warning { background: color-mix(in srgb, var(--c-warning) 15%, transparent); color: var(--c-warning); }
+@media (max-width: 480px) {
+  .dlg-grid { grid-template-columns: minmax(0, 1fr); }
+  .dlg { max-height: calc(100vh - 16px); }
 }
 .toast--error { background: color-mix(in srgb, var(--c-error) 18%, transparent); }
 .overlay {

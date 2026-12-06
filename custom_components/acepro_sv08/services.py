@@ -15,6 +15,7 @@ from homeassistant.helpers import config_validation as cv
 
 from . import rules
 from .const import DOMAIN, DRY_MATERIALS, EVENT_COMMAND_FAILED, LOGIC_SWITCHES, SLOTS
+from .rules import EXTERNAL_SLOT, TEMP_MAX, TEMP_MIN
 from .moonraker import MoonrakerError
 
 if TYPE_CHECKING:
@@ -29,10 +30,13 @@ SHORT_TIMEOUT = 120.0
 
 BASE = {vol.Optional(ATTR_ENTRY_ID): cv.string}
 WAIT = {vol.Optional(ATTR_WAIT, default=False): cv.boolean}
+SLOT = vol.All(vol.Coerce(int), vol.Range(min=1, max=SLOTS))
+# the slot editor also takes the external spool as slot 5
+EDIT_SLOT = vol.All(vol.Coerce(int), vol.Range(min=1, max=EXTERNAL_SLOT))
 
 SCHEMAS: dict[str, vol.Schema] = {
     "load_slot": vol.Schema(
-        {**BASE, **WAIT, vol.Required("slot"): vol.All(vol.Coerce(int), vol.Range(min=1, max=SLOTS))}
+        {**BASE, **WAIT, vol.Required("slot"): SLOT}
     ),
     "unload": vol.Schema({**BASE, **WAIT}),
     "dry_start": vol.Schema(
@@ -42,6 +46,26 @@ SCHEMAS: dict[str, vol.Schema] = {
     "set_logic": vol.Schema(
         {**BASE, vol.Required("name"): vol.In(LOGIC_SWITCHES), vol.Required("enabled"): cv.boolean}
     ),
+    "rfid_scan": vol.Schema({**BASE, vol.Optional("slot"): SLOT}),
+    "assign_slot": vol.Schema(
+        {
+            **BASE,
+            vol.Required("slot"): EDIT_SLOT,
+            vol.Required("filament_id"): cv.string,
+            vol.Optional("color"): cv.string,
+        }
+    ),
+    "set_slot": vol.Schema(
+        {
+            **BASE,
+            vol.Required("slot"): EDIT_SLOT,
+            vol.Required("material"): cv.string,
+            vol.Required("color"): cv.string,
+            vol.Required("temp"): vol.All(vol.Coerce(int), vol.Range(min=TEMP_MIN, max=TEMP_MAX)),
+            vol.Optional("preset", default=""): vol.Any(None, cv.string),
+        }
+    ),
+    "clear_slot": vol.Schema({**BASE, vol.Required("slot"): EDIT_SLOT}),
 }
 
 # Builders of rules.py for each action.
@@ -51,6 +75,12 @@ BUILDERS: dict[str, Callable[[rules.PrinterView, dict[str, Any]], str]] = {
     "dry_start": lambda v, d: rules.build_dry_start(v, d["material"]),
     "dry_stop": lambda v, d: rules.build_dry_stop(v),
     "set_logic": lambda v, d: rules.build_set_logic(v, d["name"], d["enabled"]),
+    "rfid_scan": lambda v, d: rules.build_rfid_scan(v, d.get("slot")),
+    "assign_slot": lambda v, d: rules.build_assign_slot(v, d["slot"], d["filament_id"], d.get("color")),
+    "set_slot": lambda v, d: rules.build_set_slot(
+        v, d["slot"], d["material"], d["color"], d["temp"], d.get("preset")
+    ),
+    "clear_slot": lambda v, d: rules.build_clear_slot(v, d["slot"]),
 }
 
 # A tool change heats, cuts and purges for minutes: by default the action
@@ -153,3 +183,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     for name, schema in SCHEMAS.items():
         hass.services.async_register(DOMAIN, name, _make_handler(name), schema=schema)
+
+
+def sorted_library(library: dict[str, Any]) -> list[dict[str, Any]]:
+    """User profiles first, then system ones, each by name (as the card lists them)."""
+    items = [
+        {**f, "system": f.get("source") == "system"}
+        for f in library.values()
+        if isinstance(f, dict) and f.get("id")
+    ]
+    return sorted(items, key=lambda f: (f["system"], str(f.get("name") or f["id"]).lower()))

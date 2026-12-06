@@ -57,3 +57,64 @@ set_logic:
       required: true
       selector:
         boolean:
+rfid_scan:
+  fields:
+    entry_id: *entry_id
+    slot:
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 4
+          mode: box
+assign_slot:
+  fields:
+    entry_id: *entry_id
+    slot: &edit_slot
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: box
+    filament_id:
+      required: true
+      example: GEN-PLA
+      selector:
+        text:
+    color: &color
+      example: "#FF0000"
+      selector:
+        text:
+set_slot:
+  fields:
+    entry_id: *entry_id
+    slot: *edit_slot
+    material:
+      required: true
+      example: PLA
+      selector:
+        text:
+    color:
+      required: true
+      example: "#FF0000"
+      selector:
+        text:
+    temp:
+      required: true
+      example: 210
+      selector:
+        number:
+          min: 1
+          max: 300
+          unit_of_measurement: °C
+          mode: box
+    preset:
+      example: Generic PLA @Sovol SV08
+      selector:
+        text:
+clear_slot:
+  fields:
+    entry_id: *entry_id
+    slot: *edit_slot

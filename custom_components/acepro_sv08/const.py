@@ -66,6 +66,8 @@ UNIT_FIELDS = [
     "model",
     "max_dryer_temperature",
     "usb_port",
+    "firmware_features",
+    "rfid_job",
 ]
 
 SUBSCRIBE_OBJECTS: dict[str, list[str] | None] = {

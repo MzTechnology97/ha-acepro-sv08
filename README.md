@@ -76,6 +76,12 @@ T*(n-1)* (slot 4 = T3).
 | `acepro_sv08.dry_start` (`material`: PLA, PETG, ABS, ASA, TPU, PA) | `ACE_DRY MATERIAL=...` | ACE connected |
 | `acepro_sv08.dry_stop` | `ACE_DRY_STOP` | ACE connected |
 | `acepro_sv08.set_logic` (`name`, `enabled`) | `ACE_SET_LOGIC NAME= ENABLE=` | The behaviour must exist in the installed driver |
+| `acepro_sv08.rfid_scan` (`slot`: 1-4, empty = all) | `ACE_SCAN_RFID INSTANCE=0 SLOT=` / `ALL=1` | OpenACE scan jobs (`fa_rfid_scan_jobs`); refused while printing or during a tool change, and on an empty slot |
+| `acepro_sv08.assign_slot` (`slot`: 1-5, `filament_id`, `color`) | `ACE_SLOT_ASSIGN T= ID= COLOR=` | A library profile with this spool's colour; slot 5 is the external spool |
+| `acepro_sv08.set_slot` (`slot`: 1-5, `material`, `color`, `temp`, `preset`) | `ACE_SET_SLOT T= MATERIAL= COLOR= TEMP=` | A manual profile |
+| `acepro_sv08.clear_slot` (`slot`: 1-5) | `ACE_SET_SLOT T= EMPTY=1` | Not on the loaded slot |
+
+While printing, the slot editing actions refuse the loaded slot (and the external spool when the ACE is off), as K2-OpenHost does.
 
 Loading and unloading take minutes: the action returns once Moonraker has the
 command (`wait: true` waits for the end) and a failure arrives as the
@@ -99,7 +105,9 @@ sensors, runout swap, tool map, *Start blocked* with the reason), tool change
 progress, the ACE unit with slot tiles numbered 1-4 (the spool turns while the ACE
 feeds it, the filament left is in its hub, load/unload buttons), the external spool, the dryer (presets, the one suggested for the loaded
 spools is filled; *Stop* while drying), the print mapping and the runout groups. The
-cog opens the driver behaviours. Labels follow Home Assistant's language (Italian or
+cog opens the driver behaviours. The header's RFID button reads every tag; each tile has a pencil that opens the
+slot filament dialog (library profile with brand/material filters and search, or a manual profile; mark empty;
+reread RFID) and a button that rereads its tag. The library is read on demand (`acepro_sv08/library`). Labels follow Home Assistant's language (Italian or
 English).
 
 ## Tests

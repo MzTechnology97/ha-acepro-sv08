@@ -12,13 +12,15 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN
-from .services import get_coordinator
+from .moonraker import MoonrakerError
+from .services import get_coordinator, sorted_library
 
 
 @callback
 def async_setup_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_entries)
     websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_library)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/entries"})
@@ -67,3 +69,28 @@ def ws_subscribe(
     connection.subscriptions[msg["id"]] = coordinator.async_add_listener(_push)
     connection.send_result(msg["id"])
     _push()
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/library",
+        vol.Optional("entry_id"): str,
+        vol.Optional("refresh", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_library(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The filament library (ace.filaments) for the slot editor, read on demand."""
+    try:
+        coordinator = get_coordinator(hass, msg.get("entry_id"))
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "not_found", str(err) or str(err.translation_key))
+        return
+    try:
+        library = await coordinator.async_get_library(force=msg["refresh"])
+    except MoonrakerError as err:
+        connection.send_error(msg["id"], "library_failed", str(err))
+        return
+    connection.send_result(msg["id"], {"filaments": sorted_library(library)})

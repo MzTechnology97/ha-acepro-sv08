@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -22,6 +23,8 @@ from .moonraker import MoonrakerClient
 from .rules import PrinterView, find_slot
 
 _LOGGER = logging.getLogger(__name__)
+
+LIBRARY_CACHE_SECONDS = 60.0
 
 
 def merge_status(
@@ -76,6 +79,8 @@ class AceCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self.connected = False
         self.klippy_ready = False
         self._flush_handle: CALLBACK_TYPE | None = None
+        self._library: dict[str, Any] | None = None
+        self._library_time = 0.0
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         return self.data
@@ -170,3 +175,14 @@ class AceCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 key: self.temperature(obj) for obj, key in TEMPERATURE_SENSORS.items()
             },
         }
+
+    async def async_get_library(self, force: bool = False) -> dict[str, Any]:
+        """ace.filaments (~44 kB, not followed live), read on demand and cached for a minute."""
+        now = time.monotonic()
+        if not force and self._library is not None and now - self._library_time < LIBRARY_CACHE_SECONDS:
+            return self._library
+        status = await self.client.query({OBJ_ACE: ["filaments"]})
+        library = (status.get(OBJ_ACE) or {}).get("filaments")
+        self._library = library if isinstance(library, dict) else {}
+        self._library_time = now
+        return self._library

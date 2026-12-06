@@ -18,7 +18,7 @@ async def call(hass: HomeAssistant, service: str, data: dict | None = None):
 
 
 async def test_services_registered(hass: HomeAssistant, setup_integration) -> None:
-    for name in ("load_slot", "unload", "dry_start", "dry_stop", "set_logic"):
+    for name in ("load_slot", "unload", "dry_start", "dry_stop", "set_logic", "rfid_scan", "assign_slot", "set_slot", "clear_slot"):
         assert hass.services.has_service(DOMAIN, name)
 
 
@@ -86,3 +86,29 @@ async def test_service_descriptions_load(hass: HomeAssistant, setup_integration)
     descriptions = (await async_get_all_descriptions(hass))[DOMAIN]
     assert descriptions["set_logic"]["fields"]["name"]["selector"]["select"]["options"]
     assert "material" in descriptions["dry_start"]["fields"]
+
+
+async def test_slot_editing_services(hass: HomeAssistant, online: FakeClient) -> None:
+    online.push(make_status(external_spool={"tool": 4}), full=True)
+    await hass.async_block_till_done()
+    await call(hass, "assign_slot", {"slot": 1, "filament_id": "GEN-PLA", "color": "#112233"})
+    await call(hass, "set_slot", {"slot": 5, "material": "tpu", "color": "#FF0000", "temp": 230})
+    await call(hass, "clear_slot", {"slot": 2})
+    assert online.gcodes == [
+        'ACE_SLOT_ASSIGN T=0 ID="GEN-PLA" COLOR=112233',
+        'ACE_SET_SLOT T=4 MATERIAL="TPU" COLOR="255,0,0" TEMP=230',
+        "ACE_SET_SLOT T=1 EMPTY=1",
+    ]
+    with pytest.raises(ServiceValidationError) as err:
+        await call(hass, "assign_slot", {"slot": 4, "filament_id": "GEN-PLA"})  # loaded, printing
+    assert err.value.translation_key == "slot_in_print"
+
+
+async def test_rfid_scan_service(hass: HomeAssistant, idle: FakeClient) -> None:
+    status = make_status("standby")
+    status["ace_instance_0"]["firmware_features"] = {"fa_rfid_scan_jobs": 1}
+    idle.push(status, full=True)
+    await hass.async_block_till_done()
+    await call(hass, "rfid_scan")
+    await call(hass, "rfid_scan", {"slot": 3})
+    assert idle.gcodes == ["ACE_SCAN_RFID INSTANCE=0 ALL=1", "ACE_SCAN_RFID INSTANCE=0 SLOT=2"]

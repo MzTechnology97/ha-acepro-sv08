@@ -120,6 +120,86 @@
           "description": "Nuovo valore."
         }
       }
+    },
+    "rfid_scan": {
+      "name": "Scansiona RFID",
+      "description": "Legge i tag RFID delle bobine dell'ACE (scan job di OpenACE). L'ACE muove il filamento per leggerli, quindi viene rifiutata durante la stampa.",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4 da leggere; vuoto per leggerli tutti."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Assegna un profilo della libreria",
+      "description": "Dà a uno slot un profilo filamento della libreria (ACE_SLOT_ASSIGN), con il colore di questa bobina.",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4, oppure 5 per la bobina esterna."
+        },
+        "filament_id": {
+          "name": "Profilo",
+          "description": "ID del profilo in libreria, es. GEN-PLA."
+        },
+        "color": {
+          "name": "Colore",
+          "description": "Colore di questa bobina, #RRGGBB (facoltativo)."
+        }
+      }
+    },
+    "set_slot": {
+      "name": "Imposta un profilo manuale",
+      "description": "Imposta a mano materiale, colore e temperatura di uno slot (ACE_SET_SLOT).",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4, oppure 5 per la bobina esterna."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "es. PLA, PETG."
+        },
+        "color": {
+          "name": "Colore",
+          "description": "#RRGGBB."
+        },
+        "temp": {
+          "name": "Temperatura",
+          "description": "Temperatura dell'ugello, 1-300 °C."
+        },
+        "preset": {
+          "name": "Preset OrcaSlicer",
+          "description": "Nome del preset filamento inviato a OrcaSlicer (facoltativo)."
+        }
+      }
+    },
+    "clear_slot": {
+      "name": "Segna slot vuoto",
+      "description": "Cancella i dati del filamento salvati per uno slot (ACE_SET_SLOT EMPTY=1). Non sullo slot caricato.",
+      "fields": {
+        "entry_id": {
+          "name": "Stampante",
+          "description": "Voce ACE Pro SV08; facoltativa con una sola stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot 1-4, oppure 5 per la bobina esterna."
+        }
+      }
     }
   },
   "exceptions": {
@@ -170,6 +250,27 @@
     },
     "command_failed": {
       "message": "{command} non riuscito: {error}"
+    },
+    "rfid_unsupported": {
+      "message": "Il firmware di questo ACE non sa leggere i tag RFID a richiesta (mancano gli scan job di OpenACE)."
+    },
+    "external_unsupported": {
+      "message": "Il driver ACE non ha la bobina esterna (serve il commit b3bae88 o successivo)."
+    },
+    "slot_in_print": {
+      "message": "Lo slot {slot} alimenta la stampa in corso: ora non si può modificare."
+    },
+    "slot_loaded_clear": {
+      "message": "Lo slot {slot} è caricato: scaricalo prima di segnarlo vuoto."
+    },
+    "invalid_text": {
+      "message": "Il campo {field} contiene caratteri che Klipper non accetta (\", \\, ;, # o *)."
+    },
+    "invalid_color": {
+      "message": "\"{color}\" non è un colore: usa #RRGGBB."
+    },
+    "invalid_temp": {
+      "message": "La temperatura {temp} è fuori da 1-300 °C."
     }
   }
 }

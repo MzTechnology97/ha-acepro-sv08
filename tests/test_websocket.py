@@ -49,3 +49,25 @@ async def test_entries_and_unknown_entry(
     msg = await client.receive_json()
     assert not msg["success"]
     assert msg["error"]["code"] == "not_found"
+
+
+async def test_library(hass: HomeAssistant, hass_ws_client, online: FakeClient) -> None:
+    calls = []
+
+    async def query(objects):
+        calls.append(objects)
+        return {"ace": {"filaments": {
+            "GEN-PLA": {"id": "GEN-PLA", "name": "Generic PLA", "material": "PLA", "source": "system"},
+            "MY-PETG": {"id": "MY-PETG", "name": "My PETG", "material": "PETG", "source": "user"},
+        }}}
+
+    online.query = query
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/library"})
+    msg = await client.receive_json()
+    assert msg["success"]
+    assert [f["id"] for f in msg["result"]["filaments"]] == ["MY-PETG", "GEN-PLA"]  # user profiles first
+    assert msg["result"]["filaments"][1]["system"] is True
+    await client.send_json({"id": 2, "type": f"{DOMAIN}/library"})
+    await client.receive_json()
+    assert calls == [{"ace": ["filaments"]}]  # cached

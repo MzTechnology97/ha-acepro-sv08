@@ -3,7 +3,7 @@
 fixtures/moonraker_status.json is the subscription of const.SUBSCRIBE_OBJECTS
 read from the printer on 2026-12-05 during a print (driver before 8551655:
 print_info and print_mapping are None, logic has no slot_pa); only the G-code
-file name is replaced.
+file name is replaced. extruder was read on 2026-12-06 with the printer idle.
 """
 
 from __future__ import annotations

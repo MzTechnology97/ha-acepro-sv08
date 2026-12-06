@@ -14,6 +14,7 @@ OBJ_ACE = "ace"
 OBJ_UNIT = "ace_instance_0"
 OBJ_PRINT_STATS = "print_stats"
 OBJ_ENABLE_PIN = "output_pin ACE_Pro"
+OBJ_EXTRUDER = "extruder"  # hotend temperature for the card's filament path
 
 # The temperature sensors of sv08_ace.cfg: object name -> sensor key.
 TEMPERATURE_SENSORS: dict[str, str] = {
@@ -75,6 +76,7 @@ SUBSCRIBE_OBJECTS: dict[str, list[str] | None] = {
     OBJ_UNIT: UNIT_FIELDS,
     OBJ_PRINT_STATS: ["state", "filename"],
     OBJ_ENABLE_PIN: ["value"],
+    OBJ_EXTRUDER: ["temperature", "target"],
     **{name: ["temperature"] for name in TEMPERATURE_SENSORS},
 }
 

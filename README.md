@@ -105,7 +105,8 @@ sensors, runout swap, tool map, *Start blocked* with the reason), tool change
 progress, the ACE unit with slot tiles numbered 1-4 (the spool turns while the ACE
 feeds it, the filament left is in its hub, load/unload buttons), the external spool, the dryer (presets, the one suggested for the loaded
 spools is filled; *Stop* while drying), the print mapping and the runout groups. The
-cog opens the driver behaviours. The header's RFID button reads every tag; each tile has a pencil that opens the
+cog opens the driver behaviours. Above the tiles, the K2-OpenHost filament path shows ACE slot, splitter sensor,
+toolhead sensor and printhead (loaded tool, hotend temperature), animated during a tool change. The header's RFID button reads every tag; each tile has a pencil that opens the
 slot filament dialog (library profile with brand/material filters and search, or a manual profile; mark empty;
 reread RFID) and a button that rereads its tag. The library is read on demand (`acepro_sv08/library`). Labels follow Home Assistant's language (Italian or
 English).

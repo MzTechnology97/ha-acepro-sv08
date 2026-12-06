@@ -224,5 +224,9 @@
  },
  "temperature_sensor ACE_MCU": {
   "temperature": 46.4
+ },
+ "extruder": {
+  "temperature": 22.62,
+  "target": 0.0
  }
 }

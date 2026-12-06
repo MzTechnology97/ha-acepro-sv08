@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.3.1";
+const CARD_VERSION = "0.4.0";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -32,6 +32,8 @@ const ICONS = {
   AlertCircleOutline: "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z",
   Printer3dNozzle: "M7,2H17V8H19V13H16.5L13,17H11L7.5,13H5V8H7V2M10,22H2V20H10A1,1 0 0,0 11,19V18H13V19A3,3 0 0,1 10,22Z",
   Alert: "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z",
+  ArrowCollapseHorizontal: "M13,20V4H15.03V20H13M10,20V4H12.03V20H10M5,8L9.03,12L5,16V13H2V11H5V8M20,16L16,12L20,8V11H23V13H20V16Z",
+  CallMerge: "M17,20.41L18.41,19L15,15.59L13.59,17M7.5,8H11V13.59L5.59,19L7,20.41L13,14.41V8H16.5L12,3.5",
   NfcSearchVariant: "M16.5,12C19,12 21,14 21,16.5C21,17.38 20.76,18.21 20.32,18.9L23.4,22L22,23.39L18.89,20.32C18.2,20.75 17.38,21 16.5,21C14,21 12,19 12,16.5C12,14 14,12 16.5,12M16.5,14A2.5,2.5 0 0,0 14,16.5A2.5,2.5 0 0,0 16.5,19C17.89,19 19,17.88 19,16.5A2.5,2.5 0 0,0 16.5,14M18,6V10.18C17.33,10 16.66,9.97 16,10V8H13V10.28L13.53,10.72C12.34,11.33 11.35,12.3 10.72,13.53C10.28,13.17 10,12.62 10,12C10,11.26 10.41,10.62 11,10.28V8A2,2 0 0,1 13,6H18M6,18V6H8L10,6V8H8V16H10C9.96,16.68 10,17.35 10.17,18H6M20,4H4V20H11C11.53,20.8 12.21,21.5 13.03,22H4C2.89,22 2,21.1 2,20V4A2,2 0 0,1 4,2H20A2,2 0 0,1 22,4V13.04C21.5,12.24 20.82,11.54 20,11V4Z",
   Pencil: "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
   Refresh: "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",
@@ -55,6 +57,10 @@ const STRINGS = {
     disabled: "ACE Pro support is off: tool changes and slot moves are ignored.",
     no_data: "no data", idle: "idle", support_off: "support off", toolchange: "tool change", printing: "printing",
     tool_loaded: "T{tool} loaded", no_tool: "No tool loaded",
+    path_slot: "Slot", path_splitter: "Splitter", path_toolhead: "Toolhead sensor", path_printhead: "Printhead",
+    no_slot_feeds: "No ACE slot feeds the printhead", path_on: "Triggered", path_off: "Not triggered",
+    splitter_hint: "Filament sensor at the splitter", toolhead_hint: "Filament sensor at the extruder entry",
+    head_hint: "Loaded tool and hotend temperature",
     sensor_on: "filament", sensor_off: "empty", toolhead: "Toolhead", splitter: "Splitter",
     runout_swap: "Runout swap", mapping: "Tool map", mapping_hint: "Tool in the file → ACE slot that prints it",
     blocked: "Start blocked: {error}",
@@ -115,6 +121,10 @@ const STRINGS = {
     disabled: "Supporto ACE Pro disattivato. Cambi tool e movimenti degli slot vengono ignorati.",
     no_data: "nessun dato", idle: "inattivo", support_off: "supporto disattivato", toolchange: "cambio tool", printing: "in stampa",
     tool_loaded: "T{tool} caricato", no_tool: "Nessun tool caricato",
+    path_slot: "Slot", path_splitter: "Splitter", path_toolhead: "Sensore testina", path_printhead: "Testina",
+    no_slot_feeds: "Nessuno slot dell'ACE alimenta la testina", path_on: "Rilevato", path_off: "Non rilevato",
+    splitter_hint: "Sensore filamento dello splitter", toolhead_hint: "Sensore filamento all'ingresso dell'estrusore",
+    head_hint: "Tool caricato e temperatura dell'hotend",
     sensor_on: "filamento", sensor_off: "vuoto", toolhead: "Toolhead", splitter: "Splitter",
     runout_swap: "Runout swap", mapping: "Mappatura", mapping_hint: "Tool nel file → slot ACE che lo stampa",
     blocked: "Avvio bloccato: {error}",
@@ -625,7 +635,7 @@ class AceProSv08Card extends HTMLElement {
     return `
       ${this._live.enabled === false ? `<div class="alert alert--info">${esc(this._t("disabled"))}</div>` : ""}
       ${this._renderStatusRow(ace)}
-      ${this._renderProgress(ace)}
+      ${this._renderPath(ace)}
       ${this._renderUnit()}
       ${this._renderExternal(ace)}
       ${this._renderMapping(ace)}
@@ -672,6 +682,112 @@ class AceProSv08Card extends HTMLElement {
     const label = typeof target === "number" && target >= 0 ? this._t("changing", { tool: target }) : this._t("changing_unload");
     const phase = ace.toolchange_phase ? this._t(`phase_${ace.toolchange_phase}`) : "";
     return `<div class="operation"><span class="spinner"></span>${esc(label)}${phase ? ` · ${esc(phase)}` : ""}</div>`;
+  }
+
+  // Filament path as K2-OpenHost's CFS -> encoder -> buffer -> printhead:
+  // ACE slot -> splitter (rdm_sensor) -> toolhead sensor -> printhead.
+
+  /** The slot feeding the printhead, or the one a tool change is loading. */
+  _pathSlot(ace) {
+    const target = ace.toolchange_in_progress && typeof ace.target_index === "number" && ace.target_index >= 0 ? ace.target_index : null;
+    const tool = target ?? (this._currentTool >= 0 ? this._currentTool : null);
+    if (tool === null) return null;
+    const ext = ace.external_spool;
+    if (ext && ext.tool === tool) return { ...ext, external: true };
+    const slot = this._slots.find((s) => s.index === tool);
+    return slot && slot.status !== "empty" ? slot : null;
+  }
+
+  _pathSteps(ace) {
+    const slot = this._pathSlot(ace);
+    const tool = slot ? (slot.external ? slot.tool : slot.index) : null;
+    const sensor = (value) => (typeof value === "boolean" ? this._t(value ? "path_on" : "path_off") : "--");
+    const extruder = this._live.extruder || {};
+    const temp = typeof extruder.temperature === "number"
+      ? `${extruder.temperature.toFixed(0)}${extruder.target ? ` / ${extruder.target.toFixed(0)}` : ""} °C` : "";
+    const loaded = this._currentTool;
+    return [
+      {
+        key: "slot", label: this._t("path_slot"),
+        value: slot ? (slot.external ? `EXT · T${tool}` : `${tool + 1} · T${tool}`) : "--",
+        sub: slot ? (slot.material || "") : "",
+        hint: slot ? [slot.external ? this._t("external") : `Slot ${tool + 1}`, slot.name || slot.brand].filter(Boolean).join(" · ") : this._t("no_slot_feeds"),
+        on: !!slot, error: false, color: slot ? slotColor(slot) : null,
+      },
+      {
+        key: "splitter", label: this._t("path_splitter"), icon: "CallMerge", value: sensor(ace.rdm_sensor),
+        hint: this._t("splitter_hint"), on: ace.rdm_sensor === true, error: false,
+      },
+      {
+        key: "toolhead", label: this._t("path_toolhead"), icon: "ArrowCollapseHorizontal", value: sensor(ace.toolhead_sensor),
+        hint: this._t("toolhead_hint"), on: ace.toolhead_sensor === true, error: false,
+      },
+      {
+        key: "printhead", label: this._t("path_printhead"), icon: "Printer3dNozzle",
+        value: loaded >= 0 ? this._t("tool_loaded", { tool: loaded }) : this._t("no_tool"),
+        sub: temp, hint: this._t("head_hint"), on: loaded >= 0 && ace.toolhead_sensor !== false, error: false,
+      },
+    ];
+  }
+
+  _pathSegments(ace, steps) {
+    const [slot, splitter, toolhead, head] = steps;
+    let reach = -1;
+    if (slot.on) reach = 0;
+    if (splitter.on) reach = 1;
+    if (toolhead.on) reach = 2;
+    if (head.on) reach = 3;
+    const segments = [0, 1, 2].map((i) => (reach >= i + 1 ? "full" : "empty"));
+    if (!ace.toolchange_in_progress) return segments;
+    switch (ace.toolchange_phase) {
+      case "retract": return segments.map((seg) => (seg === "full" ? "draining" : seg));
+      case "load": return segments.map((seg) => (seg === "full" ? seg : "filling"));
+      case "purge": case "wipe": return ["full", "full", "full"];
+      default: return segments;
+    }
+  }
+
+  _busyStage(ace) {
+    if (!ace.toolchange_in_progress) return null;
+    return { heat: "printhead", cut: "printhead", retract: "splitter", load: "toolhead", purge: "printhead", wipe: "printhead" }[ace.toolchange_phase] || "slot";
+  }
+
+  _renderPath(ace) {
+    const steps = this._pathSteps(ace);
+    const segments = this._pathSegments(ace, steps);
+    const busy = this._busyStage(ace);
+    const fed = this._pathSlot(ace);
+    const pathColor = fed ? slotColor(fed) : "#4caf50";
+    const spools = [0, 1, 2, 3].map((tool) => {
+      const slot = this._slots.find((s) => s.index === tool);
+      return { present: !!slot && slot.status !== "empty", color: slot ? slotColor(slot) : "#757575", active: tool === this._currentTool };
+    });
+    const aceSvg = `<svg class="path-cfs" viewBox="0 0 52 36" role="img" aria-label="ACE">
+        <rect class="cfs-body" x="1" y="5" width="50" height="30" rx="5"/>
+        <rect class="cfs-lid" x="1" y="1" width="50" height="7" rx="3"/>
+        ${spools.map((sp, i) => `<circle class="cfs-spool ${sp.present ? "" : "cfs-spool--empty"} ${sp.active ? "cfs-spool--active" : ""}"
+            cx="${8.5 + i * 11.7}" cy="21" r="4.9" fill="${sp.present ? sp.color : "none"}"/>
+          <circle class="cfs-hub" cx="${8.5 + i * 11.7}" cy="21" r="1.4"/>`).join("")}
+      </svg>`;
+    const html = steps.map((step, index) => {
+      const cls = [`step--${step.key}`, step.on ? "step--on" : "", step.error ? "step--error" : "", busy === step.key ? "step--busy" : ""].join(" ");
+      const iconHtml = step.key === "slot" ? aceSvg : icon(step.icon, step.key === "printhead" ? "icon--lg" : "");
+      const dot = step.color ? `<span class="pdot" style="--slot-color:${step.color};--slot-outline:${colorOutline(step.color)}"></span>` : "";
+      const link = index < steps.length - 1
+        ? `<div class="link"><span class="tube tube--${segments[index]}"><span class="filament"></span></span></div>` : "";
+      return `<div class="step ${cls}" title="${esc(step.hint)}">
+          <div class="step-icon">${iconHtml}</div>
+          <div class="step-body">
+            <div class="step-label">${esc(step.label)}</div>
+            <div class="step-value">${dot}<span class="step-text">${esc(step.value)}</span></div>
+            ${step.sub ? `<div class="step-sub">${esc(step.sub)}</div>` : ""}
+          </div>
+        </div>${link}`;
+    }).join("");
+    return `<section class="path" style="--path-color:${pathColor};--path-outline:${colorOutline(pathColor)}">
+        ${this._renderProgress(ace)}
+        <div class="steps">${html}</div>
+      </section>`;
   }
 
   /** One ACE unit as a K2-OpenHost CFS unit section (AceUnitGrid): header, tiles, dryer. */
@@ -1281,6 +1397,77 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--c-info); border-right-color: transparent; animation: spin 0.8s linear infinite; }
 .spin { animation: spin 2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Filament path: K2-OpenHost .path, ACE -> splitter -> toolhead sensor -> printhead. */
+.path { container-type: inline-size; margin-top: 12px; padding: 10px; border: 1px solid var(--c-line); border-radius: 12px; background: rgba(128, 128, 128, 0.05); }
+.path .operation { margin: 0 0 8px; }
+.steps { display: flex; flex-direction: column; align-items: stretch; }
+.step {
+  display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 10px;
+  border: 1px solid var(--c-line); border-radius: 10px; background: rgba(128, 128, 128, 0.08);
+}
+.step--on { border-color: var(--c-success); box-shadow: inset 0 0 0 1px var(--c-success); }
+.step--error { border-color: var(--c-error); box-shadow: inset 0 0 0 1px var(--c-error); }
+.step--busy { border-color: var(--c-info); animation: step-pulse 1.4s ease-in-out infinite; }
+@keyframes step-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--c-info); }
+  50% { box-shadow: inset 0 0 0 1px var(--c-info), 0 0 0 3px rgba(128, 128, 128, 0.25); }
+}
+.step-icon { display: flex; flex: 0 0 52px; align-items: center; justify-content: center; height: 36px; opacity: 0.7; }
+.step-icon .icon { width: 24px; height: 24px; }
+.step-icon .icon--lg { width: 30px; height: 30px; }
+.step--on .step-icon, .step--slot .step-icon { opacity: 1; }
+.step--on.step--splitter .icon, .step--on.step--toolhead .icon { fill: var(--c-success); }
+.step--on.step--printhead .icon {
+  fill: var(--path-color);
+  filter: drop-shadow(0 0 1px var(--path-outline, transparent)) drop-shadow(0 0 1px var(--path-outline, transparent));
+}
+.step--error.step--printhead .icon { fill: var(--c-error); }
+.path-cfs { width: 52px; height: 36px; overflow: visible; }
+.cfs-body { fill: rgba(128, 128, 128, 0.22); stroke: rgba(160, 160, 160, 0.75); stroke-width: 1.5; }
+.cfs-lid { fill: rgba(160, 160, 160, 0.45); }
+.cfs-spool { stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
+.cfs-spool--empty { stroke: rgba(160, 160, 160, 0.7); stroke-dasharray: 2 1.5; }
+.cfs-spool--active { stroke: var(--c-success); stroke-width: 2.4; }
+.cfs-hub { fill: rgba(20, 20, 20, 0.85); }
+.step-body { display: grid; flex: 1 1 auto; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; min-width: 0; }
+.step-label { grid-row: 1 / span 2; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.step-value { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; font-size: 0.9rem; font-weight: 700; }
+.step-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step-sub { grid-column: 2; overflow: hidden; font-size: 0.74rem; text-align: right; text-overflow: ellipsis; white-space: nowrap; opacity: 0.75; }
+.link { display: flex; align-items: stretch; height: 24px; padding-left: 30px; }
+.tube {
+  position: relative; width: 12px; height: 100%; overflow: hidden; border-radius: 6px;
+  background: linear-gradient(90deg, rgba(128,128,128,0.1), rgba(255,255,255,0.22) 45%, rgba(128,128,128,0.1));
+  box-shadow: inset 0 0 0 1px rgba(160, 160, 160, 0.55);
+}
+.filament {
+  position: absolute; top: 0; left: 50%; width: 4px; height: 0; border-radius: 2px; background: var(--path-color);
+  box-shadow: 0 0 0 1px var(--path-outline, transparent); transform: translateX(-50%);
+}
+.tube--full .filament { height: 100%; }
+.tube--filling .filament { animation: fill-v 1.4s ease-in-out infinite; }
+.tube--draining .filament { animation: drain-v 1.4s ease-in-out infinite; }
+@keyframes fill-v { from { height: 0; } to { height: 100%; } }
+@keyframes drain-v { from { height: 100%; } to { height: 0; } }
+@keyframes fill-h { from { width: 0; } to { width: 100%; } }
+@keyframes drain-h { from { width: 100%; } to { width: 0; } }
+@container (min-width: 560px) {
+  .steps { flex-direction: row; }
+  .step { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 96px; }
+  .step-icon { flex-basis: auto; justify-content: flex-start; height: 42px; }
+  .path-cfs { width: 60px; height: 42px; }
+  .step-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; }
+  .step-value { justify-content: flex-start; max-width: 100%; }
+  .step-sub { max-width: 100%; text-align: left; }
+  .link { align-items: center; justify-content: center; width: 36px; height: auto; padding-left: 0; }
+  .tube { width: 100%; height: 12px; background: linear-gradient(180deg, rgba(128,128,128,0.1), rgba(255,255,255,0.22) 45%, rgba(128,128,128,0.1)); }
+  .filament { top: 50%; left: 0; width: 0; height: 4px; transform: translateY(-50%); }
+  .tube--full .filament { width: 100%; height: 4px; }
+  .tube--filling .filament { height: 4px; animation-name: fill-h; }
+  .tube--draining .filament { height: 4px; animation-name: drain-h; }
+}
+
 
 /* The ACE unit: K2-OpenHost .cfs-unit, as AceUnitGrid. */
 .unit { container-type: inline-size; min-width: 0; margin-top: 12px; padding: 10px; border: 1px solid var(--c-line); border-radius: 12px; }

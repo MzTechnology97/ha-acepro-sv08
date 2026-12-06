@@ -14,6 +14,7 @@ from .const import (
     DOMAIN,
     OBJ_ACE,
     OBJ_ENABLE_PIN,
+    OBJ_EXTRUDER,
     OBJ_PRINT_STATS,
     OBJ_UNIT,
     TEMPERATURE_SENSORS,
@@ -171,6 +172,7 @@ class AceCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             "unit": self.unit,
             "print_state": self.print_state,
             "enabled": self.enabled,
+            "extruder": self.data.get(OBJ_EXTRUDER) if self.available else None,
             "temperatures": {
                 key: self.temperature(obj) for obj, key in TEMPERATURE_SENSORS.items()
             },

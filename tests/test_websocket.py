@@ -23,6 +23,7 @@ async def test_subscribe_pushes_live_data(
     assert payload["ace"]["current_index"] == 3
     assert payload["unit"]["slots"][3]["name"] == "CC3D PBT Pro"
     assert payload["temperatures"]["dryer"] > 0
+    assert payload["extruder"] == {"temperature": 22.62, "target": 0.0}
     assert "filaments" not in payload["ace"]
 
     online.push({"ace": {"toolchange_in_progress": True}}, full=False)

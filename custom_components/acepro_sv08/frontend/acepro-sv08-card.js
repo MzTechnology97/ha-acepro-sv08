@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.4.1";
+const CARD_VERSION = "0.4.2";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -52,11 +52,11 @@ const STRINGS = {
     not_loaded: "the ACE Pro SV08 integration is not set up (or entry_id in the card is wrong)",
     not_connected: "Moonraker is not connected or Klippy is not ready",
     loading_status: "waiting for the first update",
-    unload: "Unload", unload_tool: "Unload T{tool}", settings: "ACE settings",
+    unload: "Unload", unload_tool: "Unload {tool}", settings: "ACE settings",
     while_printing: "Not available while printing",
     disabled: "ACE Pro support is off: tool changes and slot moves are ignored.",
     no_data: "no data", idle: "idle", support_off: "support off", toolchange: "tool change", printing: "printing",
-    tool_loaded: "T{tool} loaded", no_tool: "No tool loaded",
+    tool_loaded: "{tool} loaded", no_tool: "No tool loaded",
     path_slot: "Slot", path_splitter: "Splitter", path_toolhead: "Toolhead sensor", path_printhead: "Printhead",
     no_slot_feeds: "No ACE slot feeds the printhead", path_on: "Triggered", path_off: "Not triggered",
     splitter_hint: "Filament sensor at the splitter", toolhead_hint: "Filament sensor at the extruder entry",
@@ -64,13 +64,13 @@ const STRINGS = {
     sensor_on: "filament", sensor_off: "empty", toolhead: "Toolhead", splitter: "Splitter",
     runout_swap: "Runout swap", mapping: "Tool map", mapping_hint: "Tool in the file → ACE slot that prints it",
     blocked: "Start blocked: {error}",
-    changing: "Tool change → T{tool}", changing_unload: "Unloading",
+    changing: "Tool change → {tool}", changing_unload: "Unloading",
     phase_heat: "Heating", phase_cut: "Cutting", phase_retract: "Retracting", phase_load: "Loading",
     phase_purge: "Purging", phase_wipe: "Wiping",
     temp_hint: "ACE chamber temperature",
     active: "Active", src_rfid: "RFID", src_library: "Library", src_manual: "Manual",
     empty: "Empty", not_set: "Not set", no_filament: "No filament", assign: "Assign a filament",
-    load: "Load T{tool}", feeding: "feeding",
+    load: "Load {tool}", feeding: "feeding",
     left_of: "{left} of {total} m, ~{grams} g", left_m: "{m} m left", klipper_estimate: "Klipper estimate",
     external: "External spool", ext_spare: "used with the ACE off", ext_in_use: "in use: ACE off",
     dryer: "Dryer", dryer_idle: "Idle", dryer_error: "Error: {status}", dryer_left: "{left} left",
@@ -92,14 +92,14 @@ const STRINGS = {
     st_connected: "connected", st_connecting: "connecting…", st_initializing: "starting…", st_reconnecting: "reconnecting…",
     st_disconnected: "disconnected", st_disabled: "disabled", st_error: "error",
     st_exact: "material and colour", st_material: "material only", st_next: "next ready slot",
-    confirm_load: "Load T{tool} ({name})? The printer heats, unloads the current tool and purges the new filament.",
-    confirm_unload: "Unload T{tool} back into the ACE?",
+    confirm_load: "Load {tool} ({name})? The printer heats, unloads the current tool and purges the new filament.",
+    confirm_unload: "Unload {tool} back into the ACE?",
     confirm_dry_stop: "Stop drying? It turns off the ACE heater and fans.",
-    scan_all: "Scan RFID tags", rescan: "Reread RFID of T{tool}", scanning: "reading RFID…",
+    scan_all: "Scan RFID tags", rescan: "Reread RFID of {tool}", scanning: "reading RFID…",
     confirm_scan_all: "Read the RFID tags of every spool? The ACE moves each filament a little to read it.",
-    confirm_scan: "Reread the RFID tag of T{tool}? The ACE moves the filament a little to read it.",
+    confirm_scan: "Reread the RFID tag of {tool}? The ACE moves the filament a little to read it.",
     edit_slot: "Edit filament", edit_locked: "This spool feeds the print in progress",
-    dlg_edit: "Slot filament", slot_label: "Slot {n} · T{tool}", ext_label: "External spool · T{tool}",
+    dlg_edit: "Slot filament", slot_label: "Slot {n}", ext_label: "External spool",
     tab_library: "Library", tab_manual: "Manual", brand: "Brand", material: "Material", all: "All",
     search: "Search name, brand or ID", profiles_count: "{n} matching profiles", no_profiles: "No matching profile in the library",
     no_library: "Filament library not available: {error}", loading_library: "Loading the filament library…",
@@ -108,7 +108,7 @@ const STRINGS = {
     library_note: "The profile comes from the library; the colour is stored on this slot only.",
     manual_note: "Material, colour and temperature are stored on this slot only.",
     save: "Save", clear_slot: "Mark empty", close: "Close", reread_btn: "Reread RFID",
-    confirm_clear: "Mark T{tool} empty? Only the filament data saved for the slot is deleted.",
+    confirm_clear: "Mark {tool} empty? Only the filament data saved for the slot is deleted.",
     cancel: "Cancel", confirm: "Confirm", sent: "Sent: {cmd}", failed: "Failed: {err}",
   },
   it: {
@@ -116,11 +116,11 @@ const STRINGS = {
     not_loaded: "l'integrazione ACE Pro SV08 non è configurata (o entry_id nella card è sbagliato)",
     not_connected: "Moonraker non è connesso o Klippy non è pronto",
     loading_status: "in attesa del primo aggiornamento",
-    unload: "Scarica", unload_tool: "Scarica T{tool}", settings: "Impostazioni ACE",
+    unload: "Scarica", unload_tool: "Scarica {tool}", settings: "Impostazioni ACE",
     while_printing: "Non disponibile durante la stampa",
     disabled: "Supporto ACE Pro disattivato. Cambi tool e movimenti degli slot vengono ignorati.",
     no_data: "nessun dato", idle: "inattivo", support_off: "supporto disattivato", toolchange: "cambio tool", printing: "in stampa",
-    tool_loaded: "T{tool} caricato", no_tool: "Nessun tool caricato",
+    tool_loaded: "{tool} caricato", no_tool: "Nessun tool caricato",
     path_slot: "Slot", path_splitter: "Splitter", path_toolhead: "Sensore testina", path_printhead: "Testina",
     no_slot_feeds: "Nessuno slot dell'ACE alimenta la testina", path_on: "Rilevato", path_off: "Non rilevato",
     splitter_hint: "Sensore filamento dello splitter", toolhead_hint: "Sensore filamento all'ingresso dell'estrusore",
@@ -128,13 +128,13 @@ const STRINGS = {
     sensor_on: "filamento", sensor_off: "vuoto", toolhead: "Toolhead", splitter: "Splitter",
     runout_swap: "Runout swap", mapping: "Mappatura", mapping_hint: "Tool nel file → slot ACE che lo stampa",
     blocked: "Avvio bloccato: {error}",
-    changing: "Cambio tool → T{tool}", changing_unload: "Scaricamento",
+    changing: "Cambio tool → {tool}", changing_unload: "Scaricamento",
     phase_heat: "Riscaldamento", phase_cut: "Taglio", phase_retract: "Ritrazione", phase_load: "Caricamento",
     phase_purge: "Spurgo", phase_wipe: "Pulizia",
     temp_hint: "Temperatura della camera ACE",
     active: "Attivo", src_rfid: "RFID", src_library: "Libreria", src_manual: "Manuale",
     empty: "Vuoto", not_set: "Non impostato", no_filament: "Nessun filamento", assign: "Assegna un filamento",
-    load: "Carica T{tool}", feeding: "in alimentazione",
+    load: "Carica {tool}", feeding: "in alimentazione",
     left_of: "{left} di {total} m, ~{grams} g", left_m: "{m} m rimasti", klipper_estimate: "stima Klipper",
     external: "Bobina esterna", ext_spare: "usata con ACE spento", ext_in_use: "in uso: ACE spento",
     dryer: "Essiccatore", dryer_idle: "Inattivo", dryer_error: "Errore: {status}", dryer_left: "{left} rimanenti",
@@ -156,14 +156,14 @@ const STRINGS = {
     st_connected: "connesso", st_connecting: "connessione…", st_initializing: "avvio…", st_reconnecting: "riconnessione…",
     st_disconnected: "disconnesso", st_disabled: "disattivato", st_error: "errore",
     st_exact: "materiale e colore", st_material: "solo materiale", st_next: "prossimo slot pronto",
-    confirm_load: "Caricare T{tool} ({name})? La stampante scalda, scarica il tool attuale e spurga il nuovo filamento.",
-    confirm_unload: "Scaricare T{tool} riportandolo nell'ACE?",
+    confirm_load: "Caricare {tool} ({name})? La stampante scalda, scarica il tool attuale e spurga il nuovo filamento.",
+    confirm_unload: "Scaricare {tool} riportandolo nell'ACE?",
     confirm_dry_stop: "Fermare l'essiccazione? Spegne il riscaldatore e le ventole dell'ACE.",
-    scan_all: "Scansiona i tag RFID", rescan: "Rileggi RFID di T{tool}", scanning: "lettura RFID…",
+    scan_all: "Scansiona i tag RFID", rescan: "Rileggi RFID di {tool}", scanning: "lettura RFID…",
     confirm_scan_all: "Leggere i tag RFID di tutte le bobine? L'ACE muove un poco ogni filamento per leggerlo.",
-    confirm_scan: "Rileggere il tag RFID di T{tool}? L'ACE muove un poco il filamento per leggerlo.",
+    confirm_scan: "Rileggere il tag RFID di {tool}? L'ACE muove un poco il filamento per leggerlo.",
     edit_slot: "Modifica il filamento", edit_locked: "Questa bobina alimenta la stampa in corso",
-    dlg_edit: "Filamento dello slot", slot_label: "Slot {n} · T{tool}", ext_label: "Bobina esterna · T{tool}",
+    dlg_edit: "Filamento dello slot", slot_label: "Slot {n}", ext_label: "Bobina esterna",
     tab_library: "Libreria", tab_manual: "Manuale", brand: "Marca", material: "Materiale", all: "Tutti",
     search: "Cerca nome, marca o ID", profiles_count: "{n} profili corrispondenti", no_profiles: "Nessun profilo corrispondente in libreria",
     no_library: "Libreria filamenti non disponibile: {error}", loading_library: "Caricamento della libreria filamenti…",
@@ -172,7 +172,7 @@ const STRINGS = {
     library_note: "Il profilo arriva dalla libreria; il colore vale solo per questo slot.",
     manual_note: "Materiale, colore e temperatura valgono solo per questo slot.",
     save: "Salva", clear_slot: "Segna vuoto", close: "Chiudi", reread_btn: "Rileggi RFID",
-    confirm_clear: "Segnare T{tool} come vuoto? Vengono cancellati solo i dati del filamento salvati per lo slot.",
+    confirm_clear: "Segnare {tool} come vuoto? Vengono cancellati solo i dati del filamento salvati per lo slot.",
     cancel: "Annulla", confirm: "Conferma", sent: "Inviato: {cmd}", failed: "Non riuscito: {err}",
   },
 };
@@ -430,6 +430,14 @@ class AceProSv08Card extends HTMLElement {
     return external ? this._live?.enabled === false : tool === this._currentTool;
   }
 
+  /** User-facing name of an ACE tool: its slot, not the T number (mainsail-acepro aceToolLabel). */
+  _toolLabel(tool) {
+    const slot = this._slots.find((s) => (s.tool ?? s.index) === tool);
+    if (slot) return `Slot ${slot.index + 1}`;
+    if (this._ace?.external_spool?.tool === tool) return this._t("external");
+    return `T${tool}`;
+  }
+
   _slot(tool) {
     return this._slots.find((s) => s.index === tool) || null;
   }
@@ -468,12 +476,12 @@ class AceProSv08Card extends HTMLElement {
       }
       case "load": {
         const slot = this._slot(tool);
-        const name = slot?.name || this._slotMaterial(slot) || `T${tool}`;
-        this._ask(this._t("confirm_load", { tool, name }), "load_slot", { slot: tool + 1 }, `ACE_CHANGE_TOOL TOOL=${tool}`, `load_${tool}`);
+        const name = slot?.name || this._slotMaterial(slot) || this._toolLabel(tool);
+        this._ask(this._t("confirm_load", { tool: this._toolLabel(tool), name }), "load_slot", { slot: tool + 1 }, `ACE_CHANGE_TOOL TOOL=${tool}`, `load_${tool}`);
         break;
       }
       case "unload":
-        this._ask(this._t("confirm_unload", { tool: this._currentTool }), "unload", {}, "ACE_CHANGE_TOOL TOOL=-1", "unload");
+        this._ask(this._t("confirm_unload", { tool: this._toolLabel(this._currentTool) }), "unload", {}, "ACE_CHANGE_TOOL TOOL=-1", "unload");
         break;
       case "dry":
         this._call("dry_start", { material: target.dataset.material }, `ACE_DRY MATERIAL=${target.dataset.material}`, "dry");
@@ -485,7 +493,7 @@ class AceProSv08Card extends HTMLElement {
         if (this._canScan) this._ask(this._t("confirm_scan_all"), "rfid_scan", {}, "ACE_SCAN_RFID INSTANCE=0 ALL=1", "scan_all");
         break;
       case "scan":
-        if (this._canScan) this._ask(this._t("confirm_scan", { tool }), "rfid_scan", { slot: tool + 1 }, `ACE_SCAN_RFID INSTANCE=0 SLOT=${tool}`, `scan_${tool}`);
+        if (this._canScan) this._ask(this._t("confirm_scan", { tool: this._toolLabel(tool) }), "rfid_scan", { slot: tool + 1 }, `ACE_SCAN_RFID INSTANCE=0 SLOT=${tool}`, `scan_${tool}`);
         break;
       case "edit": {
         const external = target.dataset.ext === "1";
@@ -511,7 +519,7 @@ class AceProSv08Card extends HTMLElement {
         const e = this._edit;
         if (e && !e.external && this._canScan) {
           this._dlg.close();
-          this._ask(this._t("confirm_scan", { tool: e.tool }), "rfid_scan", { slot: e.tool + 1 }, `ACE_SCAN_RFID INSTANCE=0 SLOT=${e.tool}`, `scan_${e.tool}`);
+          this._ask(this._t("confirm_scan", { tool: this._toolLabel(e.tool) }), "rfid_scan", { slot: e.tool + 1 }, `ACE_SCAN_RFID INSTANCE=0 SLOT=${e.tool}`, `scan_${e.tool}`);
         }
         break;
       }
@@ -606,7 +614,7 @@ class AceProSv08Card extends HTMLElement {
   _renderHeaderButtons(ace) {
     const tool = this._currentTool;
     const canUnload = this._canMove && tool >= 0;
-    const unloadTitle = this._printing ? this._t("while_printing") : (tool >= 0 ? this._t("unload_tool", { tool }) : this._t("unload"));
+    const unloadTitle = this._printing ? this._t("while_printing") : (tool >= 0 ? this._t("unload_tool", { tool: this._toolLabel(tool) }) : this._t("unload"));
     const logic = ace.logic || {};
     const menu = this._menuOpen ? `<div class="menu" role="menu">
         <div class="menu-header">${esc(this._t("logic"))}</div>
@@ -653,7 +661,7 @@ class AceProSv08Card extends HTMLElement {
     const tool = this._currentTool;
     const chips = [
       `<span class="chip chip--${color}">${icon(color === "success" ? "CheckCircle" : "AlertCircleOutline")}${esc(`${connection} · ${activity}`.toUpperCase())}</span>`,
-      `<span class="chip ${tool >= 0 ? "chip--primary" : ""}">${icon("Printer3dNozzle")}${esc(tool >= 0 ? this._t("tool_loaded", { tool }) : this._t("no_tool"))}</span>`,
+      `<span class="chip ${tool >= 0 ? "chip--primary" : ""}">${icon("Printer3dNozzle")}${esc(tool >= 0 ? this._t("tool_loaded", { tool: this._toolLabel(tool) }) : this._t("no_tool"))}</span>`,
     ];
     for (const [key, label] of [["toolhead_sensor", "toolhead"], ["rdm_sensor", "splitter"]]) {
       const value = ace[key];
@@ -663,7 +671,7 @@ class AceProSv08Card extends HTMLElement {
     if (ace.endless_spool_enabled) {
       chips.push(`<span class="chip chip--success">${icon("AllInclusive")}${esc(this._t("runout_swap"))}: ${esc(this._state(ace.endless_spool_match_mode || "exact"))}</span>`);
     }
-    const map = Object.entries(ace.tool_map || {}).map(([from, to]) => `T${from} → T${to}`).join(", ");
+    const map = Object.entries(ace.tool_map || {}).map(([from, to]) => `T${from} → ${this._toolLabel(Number(to))}`).join(", ");
     if (map) {
       const hint = this._t("mapping_hint") + (ace.tool_map_file ? ` (${ace.tool_map_file})` : "");
       chips.push(`<span class="chip ${ace.tool_map_active ? "chip--primary" : ""}" title="${esc(hint)}">${esc(this._t("mapping"))}: ${esc(map)}</span>`);
@@ -678,7 +686,7 @@ class AceProSv08Card extends HTMLElement {
   _renderProgress(ace) {
     if (!ace.toolchange_in_progress) return "";
     const target = ace.target_index;
-    const label = typeof target === "number" && target >= 0 ? this._t("changing", { tool: target }) : this._t("changing_unload");
+    const label = typeof target === "number" && target >= 0 ? this._t("changing", { tool: this._toolLabel(target) }) : this._t("changing_unload");
     const phase = ace.toolchange_phase ? this._t(`phase_${ace.toolchange_phase}`) : "";
     return `<div class="operation"><span class="spinner"></span>${esc(label)}${phase ? ` · ${esc(phase)}` : ""}</div>`;
   }
@@ -709,7 +717,7 @@ class AceProSv08Card extends HTMLElement {
       {
         key: "slot", label: this._t("path_slot"),
         value: slot ? (slot.external ? this._t("external") : `Slot ${tool + 1}`) : "--",
-        sub: slot ? [slot.material, `T${tool}`].filter(Boolean).join(" · ") : "",
+        sub: slot ? (slot.material || "") : "",
         hint: slot ? [slot.external ? this._t("external") : `Slot ${tool + 1}`, slot.name || slot.brand].filter(Boolean).join(" · ") : this._t("no_slot_feeds"),
         on: !!slot, error: false, color: slot ? slotColor(slot) : null,
       },
@@ -723,7 +731,7 @@ class AceProSv08Card extends HTMLElement {
       },
       {
         key: "printhead", label: this._t("path_printhead"), icon: "Printer3dNozzle",
-        value: loaded >= 0 ? this._t("tool_loaded", { tool: loaded }) : this._t("no_tool"),
+        value: loaded >= 0 ? this._t("tool_loaded", { tool: this._toolLabel(loaded) }) : this._t("no_tool"),
         sub: temp, hint: this._t("head_hint"), on: loaded >= 0 && ace.toolhead_sensor !== false, error: false,
       },
     ];
@@ -845,8 +853,8 @@ class AceProSv08Card extends HTMLElement {
     const status = scanning ? this._t("scanning") : feeding ? this._t("feeding") : (this._state(slot.status) || this._t("st_unknown"));
     const statusClass = feeding ? "tile-status--feeding" : (empty || slot.status === "ready" ? "" : "tile-status--warning");
     const action = external ? "" : active
-      ? this._btn({ action: "unload", iconName: "Eject", title: this._t("unload_tool", { tool }), disabled: !this._canMove, busy: !!this._busy.unload, cls: "icon-btn--sm icon-btn--warning" })
-      : this._btn({ action: "load", iconName: "Play", title: this._printing ? this._t("while_printing") : this._t("load", { tool }), disabled: !this._canMove || empty, busy: !!this._busy[`load_${tool}`], extra: `data-tool="${tool}"`, cls: "icon-btn--sm" });
+      ? this._btn({ action: "unload", iconName: "Eject", title: this._t("unload_tool", { tool: this._toolLabel(tool) }), disabled: !this._canMove, busy: !!this._busy.unload, cls: "icon-btn--sm icon-btn--warning" })
+      : this._btn({ action: "load", iconName: "Play", title: this._printing ? this._t("while_printing") : this._t("load", { tool: this._toolLabel(tool) }), disabled: !this._canMove || empty, busy: !!this._busy[`load_${tool}`], extra: `data-tool="${tool}"`, cls: "icon-btn--sm" });
     // K2-OpenHost tile: the remaining share is the coloured arc of the spool.
     const ring = empty ? "" : left
       ? `background:conic-gradient(${color} 0deg ${left.percent * 3.6}deg, rgba(128,128,128,0.28) ${left.percent * 3.6}deg 360deg)`
@@ -856,10 +864,10 @@ class AceProSv08Card extends HTMLElement {
     const showStatus = scanning || feeding || (!empty && slot.status !== "ready");
     const statusText = status.charAt(0).toUpperCase() + status.slice(1);
     const extNote = external ? this._t(this._live.enabled === false ? "ext_in_use" : "ext_spare") : "";
-    const tooltip = [external ? this._t("external") : `Slot ${tool + 1}`, `T${tool}`, primary, secondary, statusText, details, leftText, extNote]
+    const tooltip = [this._toolLabel(tool), primary, secondary, statusText, details, leftText, extNote]
       .filter(Boolean).join("\n");
     return `<article class="tile ${active ? "tile--loaded" : ""} ${empty ? "tile--empty" : ""} ${feeding ? "tile--feeding" : ""}"
-        style="--slot-color:${color};--slot-outline:${colorOutline(color)}" title="${esc(tooltip)}" aria-label="T${tool}: ${esc(primary)}">
+        style="--slot-color:${color};--slot-outline:${colorOutline(color)}" title="${esc(tooltip)}" aria-label="${esc(this._toolLabel(tool))}: ${esc(primary)}">
         <div class="tile-head">
           <span class="tile-badge">${external ? "EXT" : tool + 1}</span>
           ${active ? `<span class="tile-active" title="${esc(this._t("in_use"))}">${icon("Printer3dNozzle")}</span>` : ""}
@@ -884,7 +892,7 @@ class AceProSv08Card extends HTMLElement {
     let html = this._btn({ action: "edit", iconName: "Pencil", title: locked && this._printing ? this._t("edit_locked") : this._t("edit_slot"),
       disabled: locked, extra: `data-tool="${tool}" data-ext="${external ? 1 : 0}"`, cls: "icon-btn--sm" });
     if (!external && !empty && this._scanSupported) {
-      html += this._btn({ action: "scan", iconName: "Refresh", title: this._printing ? this._t("while_printing") : this._t("rescan", { tool }),
+      html += this._btn({ action: "scan", iconName: "Refresh", title: this._printing ? this._t("while_printing") : this._t("rescan", { tool: this._toolLabel(tool) }),
         disabled: !this._canScan, busy: scanning, extra: `data-tool="${tool}"`, cls: "icon-btn--sm" });
     }
     return html;
@@ -937,7 +945,7 @@ class AceProSv08Card extends HTMLElement {
           return `<div class="map-row ${blocked ? "map-row--blocked" : ""}">
             <span class="chain-step"><span class="dot" style="background:${safeColor(row.color)}"></span>T${esc(row.tool)} · ${esc(row.material || "?")}</span>
             ${icon("ArrowRightThin")}
-            <span class="chain-step"><span class="dot" style="background:${safeColor(row.slot_color)}"></span>${slot === null ? "?" : `Slot ${slot + 1} (T${slot})`}${row.slot_material ? ` · ${esc(row.slot_material)}` : ""}</span>
+            <span class="chain-step"><span class="dot" style="background:${safeColor(row.slot_color)}"></span>${slot === null ? "?" : esc(this._toolLabel(slot))}${row.slot_material ? ` · ${esc(row.slot_material)}` : ""}</span>
             <span class="chip chip--xs ${sourceCls}">${esc(this._t(`m_${row.source}`))}</span>
             ${row.color_differs ? `<span class="warn" title="${esc(this._t("color_differs"))}">${icon("Alert")}</span>` : ""}
             ${row.reason ? `<div class="map-reason">${esc(row.reason)}</div>` : ""}
@@ -950,7 +958,7 @@ class AceProSv08Card extends HTMLElement {
     const slot = this._slot(tool);
     const loaded = tool === this._currentTool;
     return `<span class="chain-step ${loaded ? "chain-step--loaded" : ""}" title="${esc(slot ? this._slotMaterial(slot) : "")}">
-        <span class="dot" style="background:${slot ? slotColor(slot) : "#888888"}"></span>T${esc(tool)}
+        <span class="dot" style="background:${slot ? slotColor(slot) : "#888888"}"></span>${esc(this._toolLabel(tool))}
         ${loaded ? `<span class="inuse">${esc(this._t("in_use"))}</span>` : ""}</span>`;
   }
 
@@ -1078,7 +1086,7 @@ class AceProSv08Card extends HTMLElement {
   }
 
   _slotLabel(e) {
-    return e.external ? this._t("ext_label", { tool: e.tool }) : this._t("slot_label", { n: e.tool + 1, tool: e.tool });
+    return e.external ? this._t("ext_label") : this._t("slot_label", { n: e.tool + 1 });
   }
 
   _matchingProfiles(library) {
@@ -1196,7 +1204,7 @@ class AceProSv08Card extends HTMLElement {
     const slot = this._slotNumber(e);
     const tool = e.tool;
     this._dlg.close();
-    this._ask(this._t("confirm_clear", { tool }), "clear_slot", { slot }, `ACE_SET_SLOT T=${tool} EMPTY=1`, `edit_${tool}`);
+    this._ask(this._t("confirm_clear", { tool: this._toolLabel(tool) }), "clear_slot", { slot }, `ACE_SET_SLOT T=${tool} EMPTY=1`, `edit_${tool}`);
   }
 
   _renderDialog() {

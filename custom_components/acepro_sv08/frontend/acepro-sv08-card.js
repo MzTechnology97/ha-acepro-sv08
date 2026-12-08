@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-const CARD_VERSION = "0.4.2";
+const CARD_VERSION = "0.4.3";
 const DOMAIN = "acepro_sv08";
 
 // Material Design Icons paths (Pictogrammers, Apache-2.0), so the card does
@@ -71,7 +71,7 @@ const STRINGS = {
     active: "Active", src_rfid: "RFID", src_library: "Library", src_manual: "Manual",
     empty: "Empty", not_set: "Not set", no_filament: "No filament", assign: "Assign a filament",
     load: "Load {tool}", feeding: "feeding",
-    left_of: "{left} of {total} m, ~{grams} g", left_m: "{m} m left", klipper_estimate: "Klipper estimate",
+    left_of: "{left} of {total} m, ~{grams} g", left_m: "{m} m left", left_g: "{g} g left", klipper_estimate: "Klipper estimate",
     external: "External spool", ext_spare: "used with the ACE off", ext_in_use: "in use: ACE off",
     dryer: "Dryer", dryer_idle: "Idle", dryer_error: "Error: {status}", dryer_left: "{left} left",
     dry_stop: "Stop", dry_for_unit: "for these spools",
@@ -135,7 +135,7 @@ const STRINGS = {
     active: "Attivo", src_rfid: "RFID", src_library: "Libreria", src_manual: "Manuale",
     empty: "Vuoto", not_set: "Non impostato", no_filament: "Nessun filamento", assign: "Assegna un filamento",
     load: "Carica {tool}", feeding: "in alimentazione",
-    left_of: "{left} di {total} m, ~{grams} g", left_m: "{m} m rimasti", klipper_estimate: "stima Klipper",
+    left_of: "{left} di {total} m, ~{grams} g", left_m: "{m} m rimasti", left_g: "{g} g rimasti", klipper_estimate: "stima Klipper",
     external: "Bobina esterna", ext_spare: "usata con ACE spento", ext_in_use: "in uso: ACE spento",
     dryer: "Essiccatore", dryer_idle: "Inattivo", dryer_error: "Errore: {status}", dryer_left: "{left} rimanenti",
     dry_stop: "Ferma", dry_for_unit: "per queste bobine",
@@ -861,6 +861,8 @@ class AceProSv08Card extends HTMLElement {
       : `background:${color}`;
     const leftM = left ? this._t("left_m", { m: left.remaining_m.toFixed(left.remaining_m < 10 ? 1 : 0) }) : "";
     const details = empty ? "" : [this._t(source), leftM].filter(Boolean).join(" · ");
+    // mainsail-acepro AceSlotCard.remainingText: grams on their own line.
+    const leftG = left && Number.isFinite(left.remaining_g) ? this._t("left_g", { g: Math.round(left.remaining_g) }) : "";
     const showStatus = scanning || feeding || (!empty && slot.status !== "ready");
     const statusText = status.charAt(0).toUpperCase() + status.slice(1);
     const extNote = external ? this._t(this._live.enabled === false ? "ext_in_use" : "ext_spare") : "";
@@ -881,6 +883,7 @@ class AceProSv08Card extends HTMLElement {
           <div class="tile-text">
             <div class="tile-material">${esc(primary)}</div>
             <div class="tile-meta">${esc(secondary)}</div>
+            ${leftG ? `<div class="tile-remaining">${esc(leftG)}</div>` : ""}
             ${showStatus || details ? `<div class="tile-details">${showStatus ? `<span class="tile-status ${statusClass}">${esc(statusText)}</span>${details ? " · " : ""}` : ""}${esc(details)}</div>` : ""}
           </div>
         </div>
@@ -1533,7 +1536,8 @@ button[disabled] { opacity: 0.35; cursor: default; }
 .spool-core { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--slot-color); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
 .spool-pct { color: #fff; font-size: 0.55rem; font-weight: 800; line-height: 1; }
 .tile-text { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
-.tile-material, .tile-meta, .tile-details { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-material, .tile-meta, .tile-remaining, .tile-details { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-remaining { font-size: 0.7rem; font-weight: 600; }
 .tile-material { font-size: 0.88rem; font-weight: 700; }
 .tile-meta { font-size: 0.72rem; opacity: 0.75; }
 .tile-details { font-size: 0.68rem; opacity: 0.7; }
